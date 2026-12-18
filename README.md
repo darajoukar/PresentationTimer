@@ -43,7 +43,7 @@
 - بی‌صدا؛ فوکوس را از پاورپوینت نمی‌گیرد و جلوی کلیک و کلیکر سخنران را نمی‌گیرد
 - پیدا کردن خودکار نمایشگری که اسلایدشو روی آن است (مثلاً پروژکتور)
 - انتخاب هر کدام از چهار گوشه، و مخفی کردن تایمر
-- کنترل از سیستم دیگر در شبکه، فقط با یک پوشه‌ی اشتراکی ویندوز (SMB)؛ بدون پورت، سرور یا تنظیم فایروال
+- کنترل از سیستم دیگر در شبکه‌ی محلی، فقط با اشتراک‌گذاری فایل خود ویندوز (پروتکل SMB)؛ بدون نصب سرور، باز کردن پورت جدید یا اینترنت ([جزئیات](#ارتباط-تحت-شبکه))
 - کلیدهای میانبر روی سیستم ارائه‌دهنده، به‌عنوان پشتیبان
 - یک فایل اجرایی، بدون نیاز به نصب
 - کرنومتر (شمارش رو به بالا)
@@ -58,7 +58,7 @@
 ## راه‌اندازی
 
 1. فایل `SlideTimer.exe` را از بخش [Releases](../../releases) دانلود کنید.
-2. آن را در یک پوشه روی **سیستم ارائه‌دهنده** بگذارید و پوشه را با **سیستم کنترل‌کننده** به اشتراک بگذارید. سیستم کنترل‌کننده باید اجازه‌ی نوشتن در این پوشه را داشته باشد.
+2. آن را در یک پوشه روی **سیستم ارائه‌دهنده** بگذارید و پوشه را با **سیستم کنترل‌کننده** به اشتراک بگذارید. سیستم کنترل‌کننده باید اجازه‌ی نوشتن در این پوشه را داشته باشد (بخش [ارتباط تحت شبکه](#ارتباط-تحت-شبکه)).
 3. روی سیستم ارائه‌دهنده برنامه را اجرا کنید و **«تایمر»** را بزنید.
 4. روی سیستم کنترل‌کننده **همان فایل را از پوشه‌ی شبکه** اجرا کنید و **«پنجره‌ی کنترل»** را بزنید. فایل را روی سیستم کنترل‌کننده کپی نکنید؛ ارتباط دو سیستم از طریق پوشه‌ی `remote` کنار همین فایل است.
 
@@ -88,6 +88,44 @@
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | رفتن به گوشه‌ی بعدی |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | مخفی / نمایش |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> | بستن تایمر |
+
+## ارتباط تحت شبکه
+
+### روش کار
+
+دو برنامه مستقیم به هم وصل نمی‌شوند. ارتباطشان فقط از راه فایل‌های پوشه‌ی `remote` کنار `SlideTimer.exe` است و این پوشه با اشتراک‌گذاری فایل ویندوز (پروتکل **SMB**، همان چیزی که با `\\نام-سیستم\پوشه` باز می‌کنید) در دسترس سیستم کنترل‌کننده قرار می‌گیرد:
+
+- **فرمان‌ها:** پنجره‌ی کنترل برای هر دکمه یک فایل کوچک در `remote` می‌نویسد؛ اول با پسوند `.tmp` و بعد از کامل شدن با تغییر نام به `.req`، تا تایمر هیچ‌وقت فایل نیمه‌کاره نخواند. تایمر هر ۰٫۱ ثانیه پوشه را نگاه می‌کند، فرمان را اجرا می‌کند و فایل را پاک می‌کند. فرمانی که بیش از ۳ ثانیه در راه مانده باشد فرستاده نمی‌شود تا دیر و بی‌موقع اجرا نشود.
+- **وضعیت:** تایمر دست‌کم هر ثانیه وضعیتش (حالت، زمان، مرحله‌ی هشدار، گوشه و دیده شدن) را در `remote\status.txt` می‌نویسد و پنجره‌ی کنترل آن را می‌خواند. اگر ۳ ثانیه وضعیت تازه‌ای نرسد، پنجره‌ی کنترل «ارتباط با تایمر قطع است» نشان می‌دهد و دکمه‌ها را غیرفعال می‌کند.
+- **تنظیمات:** «اعمال» در تنظیمات پیشرفته فایل `settings.ini` را کنار `SlideTimer.exe` می‌نویسد و تایمر ظرف یک ثانیه آن را دوباره می‌خواند.
+- پنجره‌ی کنترل همه‌ی کارهای فایل را در پس‌زمینه انجام می‌دهد، پس اگر شبکه کند شود یا قطع شود، پنجره قفل نمی‌کند. فایل اجرایی طوری ساخته شده که ویندوز آن را کامل در حافظه بارگذاری کند، پس قطع شدن شبکه پنجره‌ی کنترلی را که از پوشه‌ی شبکه اجرا شده نمی‌بندد.
+
+فرمان معمولاً کمتر از یک ثانیه بعد روی تایمر دیده می‌شود.
+
+### پیش‌نیازهای شبکه
+
+- هر دو سیستم در **یک شبکه‌ی محلی** باشند (کابل، وای‌فای یا کابل مستقیم بین دو سیستم). اینترنت لازم نیست.
+- نوع شبکه در ویندوز سیستم ارائه‌دهنده **Private** باشد. در شبکه‌ی Public، ویندوز اشتراک‌گذاری فایل را می‌بندد.
+- اشتراک‌گذاری فایل از پورت **TCP 445** استفاده می‌کند. وقتی پوشه‌ای را در شبکه‌ی Private به اشتراک می‌گذارید، ویندوز قانون فایروال **File and Printer Sharing** را خودش فعال می‌کند. اگر فایروال یا آنتی‌ویروس دیگری دارید، این پورت باید بین دو سیستم باز باشد.
+- سیستم کنترل‌کننده باید اجازه‌ی **خواندن و نوشتن** (Change) در پوشه داشته باشد: نوشتن در `remote` برای فرمان‌ها و نوشتن کنار فایل برای `settings.ini`.
+
+### اشتراک‌گذاری پوشه
+
+1. روی سیستم ارائه‌دهنده، روی پوشه راست‌کلیک کنید ← **Properties** ← زبانه‌ی **Sharing** ← **Advanced Sharing**.
+2. **Share this folder** را بزنید، بعد **Permissions** و برای کاربری که از سیستم کنترل‌کننده وصل می‌شود، **Change** و **Read** را مجاز کنید.
+3. در زبانه‌ی **Security** هم همان کاربر باید اجازه‌ی **Modify** داشته باشد.
+4. روی سیستم کنترل‌کننده، در File Explorer آدرس `\\نام-سیستم-ارائه‌دهنده\نام-پوشه` (یا `\\آدرس-IP\نام-پوشه`) را باز کنید و اگر خواست، نام کاربری و رمز یک حساب سیستم ارائه‌دهنده را وارد کنید. ویندوز به‌طور پیش‌فرض اشتراک‌گذاری بدون رمز را نمی‌پذیرد.
+5. `SlideTimer.exe` را از همین آدرس اجرا کنید. می‌توانید پوشه را با **Map network drive** یک حرف درایو هم بدهید.
+
+### اگر وصل نشد
+
+- پنجره‌ی کنترل «ارتباط با تایمر قطع است» نشان می‌دهد: تایمر روی سیستم ارائه‌دهنده اجرا نیست، یا پنجره‌ی کنترل از پوشه‌ی دیگری اجرا شده است. هر دو باید **همان** فایل در **همان** پوشه باشند.
+- برای آزمایش، از سیستم کنترل‌کننده در پوشه‌ی اشتراکی یک فایل متنی بسازید و پاک کنید. اگر نشد، مشکل از اشتراک‌گذاری یا اجازه‌ی نوشتن است، نه از برنامه.
+- اگر پوشه با نام سیستم باز نمی‌شود، با آدرس IP امتحان کنید و نوع شبکه را بررسی کنید.
+
+### امنیت
+
+هر کسی که اجازه‌ی نوشتن در این پوشه را داشته باشد می‌تواند تایمر را کنترل کند. پوشه را فقط با کاربرِ سیستم کنترل‌کننده به اشتراک بگذارید و بعد از مراسم، اشتراک را بردارید. ارتباط از طریق همان سازوکار امن اشتراک‌گذاری فایل ویندوز است و برنامه هیچ پورتی باز نمی‌کند.
 
 ## هشدار ویندوز و امضای دیجیتال
 
@@ -164,7 +202,7 @@ It was used throughout the conference and worked without problems.
 - Silent; never takes focus from PowerPoint or blocks clicks and presentation clickers
 - Follows the monitor the slide show is on (for example the projector)
 - Any of the four corners; can be hidden
-- Remote control over a plain Windows shared folder (SMB): no ports, server or firewall setup
+- Remote control over the local network through Windows file sharing (SMB) alone: no server to install, no new port to open, no internet ([details](#network-connection))
 - Keyboard shortcuts on the presentation computer as a backup
 - A single executable, nothing to install
 - Stopwatch (counts up)
@@ -179,7 +217,7 @@ It was used throughout the conference and worked without problems.
 ## Setup
 
 1. Download `SlideTimer.exe` from [Releases](../../releases).
-2. Put it in a folder on the **presentation computer** and share that folder with the **control computer**. The control computer needs write access to it.
+2. Put it in a folder on the **presentation computer** and share that folder with the **control computer**. The control computer needs write access to it (see [Network connection](#network-connection)).
 3. On the presentation computer, run it and choose **Timer**.
 4. On the control computer, run **the same file from the network share** and choose **Control window**. Do not copy it to the control computer: the two sides talk through the `remote` folder next to the file.
 
@@ -209,6 +247,44 @@ The defaults; change them in Advanced settings.
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | Next corner |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | Hide / show |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> | Close the timer |
+
+## Network connection
+
+### How it works
+
+The two programs never connect to each other directly. They talk only through files in the `remote` folder next to `SlideTimer.exe`, and the control computer reaches that folder through Windows file sharing (the **SMB** protocol, what you open with `\\computer-name\folder`):
+
+- **Commands:** for each button, the control window writes a small file into `remote`: first as `.tmp`, then renamed to `.req` once complete, so the timer never reads a half-written file. The timer checks the folder every 0.1 s, runs the command and deletes the file. A command that could not be delivered within 3 seconds is dropped, so it never runs late.
+- **Status:** at least once a second the timer writes its state (running or not, time, warning stage, corner, visible) to `remote\status.txt`, and the control window reads it. With no fresh status for 3 seconds, the control window shows "No connection to the timer" and disables its buttons.
+- **Settings:** **Apply** in Advanced settings writes `settings.ini` next to `SlideTimer.exe`; the timer reloads it within a second.
+- The control window does all file access in the background, so a slow or dropped network never freezes it. The executable is built so that Windows loads it fully into memory, so losing the network does not close a control window started from the share.
+
+A command usually shows on the timer in under a second.
+
+### Network requirements
+
+- Both computers on the **same local network** (wired, Wi-Fi, or a direct cable between them). No internet needed.
+- The presentation computer's network set to **Private** in Windows. On a Public network, Windows blocks file sharing.
+- File sharing uses **TCP port 445**. When you share a folder on a Private network, Windows turns on its **File and Printer Sharing** firewall rule by itself. With another firewall or antivirus, that port must be open between the two computers.
+- The control computer needs **read and write** (Change) access to the folder: write in `remote` for commands, and next to the file for `settings.ini`.
+
+### Sharing the folder
+
+1. On the presentation computer, right-click the folder, then **Properties**, **Sharing** tab, **Advanced Sharing**.
+2. Tick **Share this folder**, open **Permissions**, and allow **Change** and **Read** for the user who connects from the control computer.
+3. On the **Security** tab, give the same user **Modify**.
+4. On the control computer, open `\\presentation-computer-name\folder-name` (or `\\IP-address\folder-name`) in File Explorer and, if asked, sign in with a user name and password of an account on the presentation computer. By default Windows does not allow sharing without a password.
+5. Run `SlideTimer.exe` from that address. You can also give the folder a drive letter with **Map network drive**.
+
+### If it does not connect
+
+- The control window shows "No connection to the timer": the timer is not running on the presentation computer, or the control window was started from a different folder. Both must be **the same** file in **the same** folder.
+- To test, create and delete a text file in the shared folder from the control computer. If that fails, the problem is the share or its permissions, not the program.
+- If the folder does not open by computer name, try the IP address and check the network type.
+
+### Security
+
+Anyone with write access to this folder can control the timer. Share it only with the control computer's user and remove the share after the event. Everything goes through Windows' own file sharing; the program opens no port of its own.
 
 ## Windows warning and code signing
 
