@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Slide Timer")]
 [assembly: AssemblyCompany("Dara Joukar")]
 [assembly: AssemblyCopyright("Dara Joukar")]
-[assembly: AssemblyVersion("2.3.0.0")]
+[assembly: AssemblyVersion("2.3.1.0")]
 
 // Usage: SlideTimer.exe [timer [minutes] | control | test]; with no arguments it asks.
 public static class Program
