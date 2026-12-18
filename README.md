@@ -1,0 +1,197 @@
+<div dir="rtl">
+
+# تایمر ارائه
+
+تایمر شمارش معکوس بی‌صدا و مینیمال که روی اسلایدشوی پاورپوینت دیده می‌شود و از یک سیستم دیگر در شبکه کنترل می‌شود.
+
+[English](#presentation-timer)
+
+<p align="center"><img src="docs/slide.png" width="640" alt="تایمر در گوشه‌ی اسلایدشو"></p>
+
+<p align="center"><img src="docs/states.png" alt="حالت عادی، دقیقه‌ی آخر، پایان وقت"><br>حالت عادی · دقیقه‌ی آخر · پایان وقت و شمارش منفی</p>
+
+<p align="center"><img src="docs/control.png" width="300" alt="پنجره‌ی کنترل"></p>
+
+## داستان این برنامه
+
+این برنامه برای **بیست‌ونهمین همایش ملی و دهمین همایش بین‌المللی بهداشت محیط** ساخته شد که ۲۴ تا ۲۶ آذر ۱۴۰۵ در بوشهر برگزار شد.
+
+در همایش یک لپ‌تاپ برای ارائه‌ی همه‌ی سخنران‌ها بود و همه‌ی ارائه‌ها با پاورپوینت بود. برای اینکه هر سخنران وقتش را ببیند، تایمری لازم بود که:
+
+- روی خود اسلایدها دیده شود، ولی کوچک و مینیمال باشد و مزاحم ارائه نشود؛
+- بی‌صدا باشد و پایان وقت را فقط با تصویر نشان دهد؛
+- به فایل پاورپوینت سخنران‌ها دست نزند؛
+- از یک سیستم دیگر کنترل شود، تا پشتیبان همایش بدون رفتن سراغ لپ‌تاپ ارائه، تایمر هر سخنران را تنظیم و شروع کند.
+
+برنامه در طول همایش استفاده شد و بدون مشکل کار کرد.
+
+## ویژگی‌ها
+
+- شمارش معکوس سفید روی زمینه‌ی سیاه در گوشه‌ی اسلایدشو، همیشه روی پاورپوینت
+- مدت ۵، ۱۰ یا ۱۵ دقیقه، یا زمان دلخواه از ۱ تا ۱۸۰ دقیقه
+- دقیقه‌ی آخر: رنگ‌ها برعکس می‌شوند (زمینه‌ی سفید، عدد سیاه)
+- پایان وقت: زمینه قرمز می‌شود و شمارش منفی (`-00:01`، `-00:02`، ...) تا زدن «توقف» ادامه پیدا می‌کند
+- بی‌صدا؛ فوکوس را از پاورپوینت نمی‌گیرد و جلوی کلیک و کلیکر سخنران را نمی‌گیرد
+- پیدا کردن خودکار نمایشگری که اسلایدشو روی آن است (مثلاً پروژکتور)
+- انتخاب هر کدام از چهار گوشه، و مخفی کردن تایمر
+- کنترل از سیستم دیگر در شبکه، فقط با یک پوشه‌ی اشتراکی ویندوز (SMB)؛ بدون پورت، سرور یا تنظیم فایروال
+- کلیدهای میانبر روی سیستم ارائه‌دهنده، به‌عنوان پشتیبان
+- یک فایل اجرایی، بدون نیاز به نصب
+
+## پیش‌نیاز
+
+- ویندوز ۱۰ یا ۱۱ (‏‎.NET Framework 4‎ که همراه ویندوز است)
+- پاورپوینت
+
+## راه‌اندازی
+
+1. فایل `SlideTimer.exe` را از بخش [Releases](../../releases) دانلود کنید.
+2. آن را در یک پوشه روی **سیستم ارائه‌دهنده** بگذارید و پوشه را با **سیستم کنترل‌کننده** به اشتراک بگذارید. سیستم کنترل‌کننده باید اجازه‌ی نوشتن در این پوشه را داشته باشد.
+3. روی سیستم ارائه‌دهنده برنامه را اجرا کنید و **«تایمر»** را بزنید.
+4. روی سیستم کنترل‌کننده **همان فایل را از پوشه‌ی شبکه** اجرا کنید و **«پنجره‌ی کنترل»** را بزنید. فایل را روی سیستم کنترل‌کننده کپی نکنید؛ ارتباط دو سیستم از طریق پوشه‌ی `remote` کنار همین فایل است.
+
+اگر سیستم دومی ندارید، فقط مرحله‌ی ۳ کافی است و تایمر با کلیدهای میانبر کنترل می‌شود.
+
+### روال هر ارائه
+
+انتخاب مدت ← «شروع» وقتی سخنران شروع به صحبت کرد ← «توقف» در پایان ← انتخاب مدت سخنران بعدی.
+
+وقتی تایمر در حال اجراست، دکمه‌های مدت و «ریست تایمر» قفل‌اند تا یک کلیک اشتباه وقت سخنران را پاک نکند.
+
+اگر ارتباط شبکه قطع شود، تایمر روی سیستم ارائه‌دهنده به شمارش ادامه می‌دهد و پنجره‌ی کنترل پس از وصل شدن دوباره خودش برمی‌گردد.
+
+### کلیدهای میانبر (روی سیستم ارائه‌دهنده)
+
+| کلید | کار |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> | انتخاب ۵ / ۱۰ / ۱۵ دقیقه |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | شروع / توقف |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> | ریست تایمر |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | رفتن به گوشه‌ی بعدی |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | مخفی / نمایش |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> | بستن تایمر |
+
+## هشدار ویندوز و امضای دیجیتال
+
+فایل اجرایی فعلاً امضای دیجیتال ندارد، پس ویندوز هنگام اجرا ممکن است هشدار SmartScreen نشان دهد. برای اجرا، روی **More info** و بعد **Run anyway** بزنید.
+
+اگر سیستم به اینترنت وصل نباشد، بررسی امنیتی ویندوز ممکن است اجرای اول را تا حدود یک دقیقه کند کند. قبل از مراسم، برنامه را یک بار روی هر دو سیستم اجرا کنید.
+
+اگر نمی‌خواهید به فایل اجرایی اعتماد کنید، می‌توانید آن را خودتان از روی کد بسازید (بخش بعد).
+
+## ساخت از روی کد
+
+کامپایلر C# همراه ویندوز کافی است و ابزار دیگری لازم نیست:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File source\build.ps1
+```
+
+خروجی `SlideTimer.exe` در پوشه‌ی اصلی ساخته می‌شود.
+
+## تقدیم
+
+تقدیم به **پروفسور سینا دوبرادران** و **تیم اجرایی همایش**، به پاس تمام زحمات و تلاش‌های شبانه‌روزی برای برگزاری همایش.
+
+## سازنده و مجوز
+
+طراحی و برنامه‌نویسی: **دارا جوکار**
+
+منتشرشده با مجوز [MIT](LICENSE). برای گزارش مشکل یا پیشنهاد، از بخش [Issues](../../issues) استفاده کنید.
+
+</div>
+
+---
+
+# Presentation Timer
+
+A silent, minimal countdown timer that stays on top of a PowerPoint slide show and can be controlled from another computer on the network.
+
+<p align="center"><img src="docs/slide-overtime.png" width="640" alt="Time is up: the timer turns red and counts into negative time"></p>
+
+## The story
+
+This program was made for the **29th National and 10th International Conference on Environmental Health**, held in Bushehr, Iran, on 15–17 December 2026 (24–26 Azar 1405).
+
+One laptop was used for every talk, and all talks were PowerPoint presentations. Speakers needed to see their remaining time, with a timer that:
+
+- shows on the slides themselves, but stays small and out of the way;
+- makes no sound and signals the end of time visually;
+- needs no change to the speakers' PowerPoint files;
+- is controlled from a second computer, so the support team can set and start each speaker's timer without touching the presentation laptop.
+
+It was used throughout the conference and worked without problems.
+
+## Features
+
+- White-on-black countdown in a corner of the slide show, always above PowerPoint
+- 5, 10 or 15 minutes, or any length from 1 to 180 minutes
+- Last minute: colors invert (white background, black digits)
+- Time is up: the background turns red and the timer counts into negative time (`-00:01`, `-00:02`, ...) until stopped
+- Silent; never takes focus from PowerPoint or blocks clicks and presentation clickers
+- Follows the monitor the slide show is on (for example the projector)
+- Any of the four corners; can be hidden
+- Remote control over a plain Windows shared folder (SMB): no ports, server or firewall setup
+- Keyboard shortcuts on the presentation computer as a backup
+- A single executable, nothing to install
+
+## Requirements
+
+- Windows 10 or 11 (uses the built-in .NET Framework 4)
+- PowerPoint
+
+## Setup
+
+1. Download `SlideTimer.exe` from [Releases](../../releases).
+2. Put it in a folder on the **presentation computer** and share that folder with the **control computer**. The control computer needs write access to it.
+3. On the presentation computer, run it and choose **«تایمر»** (Timer).
+4. On the control computer, run **the same file from the network share** and choose **«پنجره‌ی کنترل»** (Control window). Do not copy it to the control computer: the two sides talk through the `remote` folder next to the file.
+
+Without a second computer, step 3 is enough; use the keyboard shortcuts.
+
+### For each talk
+
+Choose the length, press Start when the speaker begins, Stop at the end, then choose the next speaker's length.
+
+While the timer runs, the length buttons and Reset are locked so a stray click cannot wipe a speaker's time.
+
+If the network drops, the timer keeps counting on the presentation computer and the control window reconnects by itself.
+
+### Keyboard shortcuts (presentation computer)
+
+| Keys | Action |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> | 5 / 10 / 15 minutes |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | Start / stop |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> | Reset |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | Next corner |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | Hide / show |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> | Close the timer |
+
+## Windows warning and code signing
+
+The executable is not code-signed yet, so Windows SmartScreen may warn you. Click **More info**, then **Run anyway**.
+
+Without an internet connection, Windows' security check can delay the first start by up to about a minute. Run the program once on both computers before the event.
+
+If you prefer not to trust the executable, build it yourself from source.
+
+## Building from source
+
+The C# compiler that ships with Windows is all you need:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File source\build.ps1
+```
+
+This writes `SlideTimer.exe` to the repository root.
+
+## Dedication
+
+Dedicated to **Professor Sina Dobaradaran** and **the conference's executive team**, in recognition of all their hard work and tireless, round-the-clock efforts to organize the conference.
+
+## Author and license
+
+Designed and developed by **Dara Joukar**.
+
+Released under the [MIT License](LICENSE). Report problems or suggest ideas in [Issues](../../issues).

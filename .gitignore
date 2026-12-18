@@ -1,0 +1,5 @@
+# Built by source/build.ps1; published in GitHub Releases instead
+SlideTimer.exe
+
+# Created at run time for remote control
+remote/
