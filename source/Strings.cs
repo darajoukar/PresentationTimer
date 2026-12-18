@@ -66,7 +66,45 @@ public static class Strings
 
     public static string AdvancedSettings { get { return T("تنظیمات پیشرفته", "Advanced settings"); } }
     public static string Stopwatch { get { return T("کرنومتر", "Stopwatch"); } }
-    public static string OldTimer { get { return T("تایمر نسخه‌ی قدیمی است؛ به‌روزش کنید", "The timer is an older version; update it"); } }
+    public static string OtherVersion { get { return T("نسخه‌ی تایمر با این پنجره یکی نیست", "The timer is a different version"); } }
+
+    // The left-to-right marks keep the sign before the digits in Persian text.
+    public static string AddMinute { get { return T("\u200E+1\u200E دقیقه", "+1 minute"); } }
+    public static string TakeMinute { get { return T("\u200E\u22121\u200E دقیقه", "\u22121 minute"); } }
+    public static string Added(string amount) { return Persian ? "\u200E" + amount + "\u200E دقیقه" : amount + " min"; }
+    public static string Demo { get { return T("در حال آزمایش روی پرده", "Testing on screen"); } }
+
+    public static string Check { get { return T("چک قبل از مراسم", "Pre-event check"); } }
+    public static string CheckAgain { get { return T("بررسی دوباره", "Check again"); } }
+    public static string CheckRunning { get { return T("در حال بررسی…", "Checking…"); } }
+    public static string CheckSkipped { get { return T("بدون پاسخ تایمر قابل بررسی نیست.", "Cannot be checked without an answer from the timer."); } }
+    public static string CheckDemo { get { return T("آزمایش روی پرده", "Test on screen"); } }
+    public static string CheckDemoHelp { get { return T("«آزمایش روی پرده» حالت عادی، هشدارهای فعال و پایان وقت را هر کدام ۲ ثانیه روی اسلاید نشان می‌دهد. هنگام اجرای تایمر غیرفعال است.", "Test on screen shows the normal look, the enabled warnings and time-up on the slides for 2 seconds each. It is off while the timer runs."); } }
+    public static string CheckFolder { get { return T("نوشتن در پوشه‌ی اشتراکی", "Writing to the shared folder"); } }
+    public static string CheckFolderOk { get { return T("مجاز است.", "Allowed."); } }
+    public static string CheckFolderFix { get { return T("روی سیستم ارائه‌دهنده، به کاربر این سیستم اجازه‌ی Change (در Sharing) و Modify (در Security) بدهید.\n", "On the presentation computer, give this computer's user Change (Sharing) and Modify (Security) permission.\n"); } }
+    public static string CheckTimer { get { return T("پاسخ تایمر", "Timer response"); } }
+    public static string CheckTimerOk(long ms) { return T("در " + ms + " میلی‌ثانیه پاسخ داد.", "Answered in " + ms + " ms."); }
+    public static string CheckTimerSlow(long ms) { return T("کند است (" + ms + " میلی‌ثانیه). به مودم وای‌فای نزدیک‌تر شوید یا از کابل شبکه استفاده کنید.", "Slow (" + ms + " ms). Move closer to the Wi-Fi router or use a network cable."); }
+    public static string CheckTimerFix { get { return T("پاسخی نرسید. تایمر را روی سیستم ارائه‌دهنده باز کنید و این پنجره را از همان پوشه اجرا کنید.", "No answer. Open the timer on the presentation computer, and run this window from the same folder."); } }
+    public static string CheckVersion { get { return T("نسخه‌ی برنامه", "Program version"); } }
+    public static string CheckVersionOk(string version) { return T("هر دو سیستم نسخه‌ی " + version + " دارند.", "Both computers run version " + version + "."); }
+    public static string CheckVersionFix { get { return T("دو سیستم نسخه‌ی یکسان ندارند. تایمر و این پنجره را ببندید و هر دو را از یک فایل دوباره باز کنید.", "The two computers run different versions. Close the timer and this window, and open both again from the same file."); } }
+    public static string CheckScreens { get { return T("نمایشگرهای سیستم ارائه‌دهنده", "Displays of the presentation computer"); } }
+    public static string CheckScreensOk(string count) { return T(count + " نمایشگر پیدا شد.", count + " displays found."); }
+    public static string CheckScreensOne { get { return T("فقط یک نمایشگر پیدا شد. اگر پروژکتور وصل است و همان تصویر لپ‌تاپ را نشان می‌دهد (Duplicate)، مشکلی نیست.", "Only one display found. That is fine if the projector is connected and shows the same picture as the laptop (Duplicate)."); } }
+    public static string CheckShow { get { return T("اسلایدشو", "Slide show"); } }
+    public static string CheckShowOk { get { return T("باز است.", "Open."); } }
+    public static string CheckShowFix { get { return T("اسلایدشوی پاورپوینت باز نیست. برای آزمایش کامل، آن را باز کنید (F5) و دوباره بررسی کنید.", "No PowerPoint slide show is open. For a full test, open one (F5) and check again."); } }
+    public static string CheckPower { get { return T("برق سیستم ارائه‌دهنده", "Power of the presentation computer"); } }
+    public static string CheckPowerOk { get { return T("به برق وصل است.", "On mains power."); } }
+    public static string CheckPowerFix { get { return T("روی باتری کار می‌کند. شارژر را وصل کنید.", "Running on battery. Plug in the charger."); } }
+    public static string CheckPowerUnknown { get { return T("ویندوز وضعیت برق را گزارش نمی‌کند.", "Windows does not report the power state."); } }
+
+    public static string HeadingDim { get { return T("کم‌رنگ تا زمان هشدار", "Dim until the warning"); } }
+    public static string DimOn { get { return T("فعال", "On"); } }
+    public static string DimLabel { get { return T("پررنگی قبل از هشدار (٪)", "Opacity before the warning (%)"); } }
+    public static string DimHelp { get { return T("بعد از شروع، تایمر ۵ ثانیه پررنگ می‌ماند، بعد کم‌رنگ می‌شود و با اولین هشدار فعال (یا پایان وقت) دوباره پررنگ می‌شود.", "After the start the timer stays at full opacity for 5 seconds, then dims, and returns at the first enabled warning (or when time is up)."); } }
 
     public static string PreviewOf { get { return T("پیش‌نمایش:", "Preview:"); } }
     public static string LevelNormal { get { return T("حالت عادی", "Normal"); } }
@@ -111,7 +149,7 @@ public static class Strings
     public static string StageUnit { get { return T("واحد", "Unit"); } }
     public static string[] Units { get { return Persian ? new[] { "دقیقه", "درصد کل زمان" } : new[] { "Minutes", "Percent of the length" }; } }
     public static string HotKeyHelp { get { return T("روی هر کادر کلیک کنید و کلید جدید را با Ctrl یا Alt بزنید. Delete کلید را حذف می‌کند. این کلیدها روی سیستم ارائه‌دهنده کار می‌کنند.", "Click a box and press the new keys with Ctrl or Alt. Delete removes the key. These keys work on the presentation computer."); } }
-    public static string[] HotKeyNames { get { return Persian ? new[] { "۵ دقیقه", "۱۰ دقیقه", "۱۵ دقیقه", "شروع / توقف", "ریست تایمر", "گوشه‌ی بعدی", "مخفی / نمایش", "بستن تایمر" } : new[] { "5 minutes", "10 minutes", "15 minutes", "Start / pause", "Reset", "Next corner", "Hide / show", "Close the timer" }; } }
+    public static string[] HotKeyNames { get { return Persian ? new[] { "۵ دقیقه", "۱۰ دقیقه", "۱۵ دقیقه", "شروع / توقف", "ریست تایمر", "گوشه‌ی بعدی", "مخفی / نمایش", "بستن تایمر", "یک دقیقه بیشتر", "یک دقیقه کمتر" } : new[] { "5 minutes", "10 minutes", "15 minutes", "Start / pause", "Reset", "Next corner", "Hide / show", "Close the timer", "One minute more", "One minute less" }; } }
 
     public static string TabWeb { get { return T("کنترل با مرورگر", "Browser control"); } }
     public static string WebHelp { get { return T("تایمر را از مرورگر گوشی، تبلت یا هر سیستم دیگر در همین شبکه کنترل کنید. هر کسی این آدرس را داشته باشد می‌تواند تایمر را کنترل کند.", "Control the timer from the browser of a phone, tablet or any other computer on this network. Anyone with this address can control the timer."); } }

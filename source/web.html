@@ -32,6 +32,8 @@ nav button { flex: 1; }
 #minutes { text-align: center; direction: ltr; }
 #corners { grid-column: span 6; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; direction: ltr; }
 #corners button { direction: {{dir}}; }
+#adjust { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; direction: ltr; }
+#adjust button { direction: {{dir}}; }
 #side { grid-column: span 6; display: grid; gap: 8px; }
 #preview { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line); aspect-ratio: 24 / 11; background: #dce4f0; }
 .bar { position: sticky; top: 0; z-index: 1; background: var(--page); padding-bottom: 8px; }
@@ -60,6 +62,10 @@ p.help { margin: 8px 0; opacity: .8; }
   <div id="time">--:--</div>
   <div id="state" role="status"></div>
   <div class="grid">
+    <div id="adjust">
+      <button data-cmd="minus" data-text="minus"></button>
+      <button data-cmd="plus" data-text="plus"></button>
+    </div>
     <button class="s3" data-cmd="5" data-lock data-text="min5"></button>
     <button class="s3" data-cmd="10" data-lock data-text="min10"></button>
     <button class="s3" data-cmd="15" data-lock data-text="min15"></button>
@@ -132,13 +138,16 @@ function render() {
   const failed = Date.now() < sendFailedUntil;
   $('state').className = !alive || failed ? 'bad' : '';
   $('state').textContent = failed ? T.sendFailed : !alive ? T.disconnected : status.level === 4 && running ? T.overtime : T[status.state];
+  if (alive && !failed && status.added) $('state').textContent += ' · ' + T.added.replace('{0}', (status.added > 0 ? '+' : '\u2212') + Math.abs(status.added));
   document.querySelectorAll('#viewControl button, #minutes').forEach(e => e.disabled = !alive || (running && 'lock' in e.dataset));
+  document.querySelector('[data-cmd=plus]').disabled = !alive || !status.canAdd;
+  document.querySelector('[data-cmd=minus]').disabled = !alive || !status.canTake;
   $('run').textContent = running ? T.pause : alive && status.state === 'paused' ? T.resume : T.start;
   $('show').textContent = alive && !status.visible ? T.show : T.hide;
   const mode = !alive ? '' : status.mode === 'up' ? 'up' : String(status.minutes);
   document.querySelectorAll('[data-cmd]').forEach(e => {
     const c = e.dataset.cmd;
-    if (c === 'reset') return;
+    if (['reset', 'plus', 'minus'].includes(c)) return;
     e.setAttribute('aria-pressed', alive && (c === mode || c === 'corner' + status.corner));
   });
   $('custom').setAttribute('aria-pressed', alive && mode !== 'up' && !['5', '10', '15'].includes(mode));
@@ -246,7 +255,7 @@ function show(index) {
   [...$('pages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === page));
   $('fields').replaceChildren(...data.pages[page].fields.map(field => {
     if (field.kind === 'heading') { const h = document.createElement('h2'); h.textContent = field.label; return h; }
-    if (field.kind === 'help') { const p = document.createElement('p'); p.className = 'help'; p.textContent = T.hotkeyHint; return p; }
+    if (field.kind === 'help') { const p = document.createElement('p'); p.className = 'help'; p.textContent = data.pages[page].fields.some(f => f.kind === 'hotkey') ? T.hotkeyHint : field.label; return p; }
     const label = document.createElement('label');
     label.className = 'field';
     const text = document.createElement('span');

@@ -50,6 +50,9 @@
 - کلیدهای میانبر روی سیستم ارائه‌دهنده، به‌عنوان پشتیبان
 - یک فایل اجرایی، بدون نیاز به نصب
 - کرنومتر (شمارش رو به بالا)
+- کم یا زیاد کردن زمان، یک دقیقه‌یک دقیقه، وسط ارائه و بدون توقف تایمر
+- [چک قبل از مراسم](#چک-قبل-از-مراسم): پوشه‌ی اشتراکی، پاسخ تایمر، نسخه، نمایشگرها، اسلایدشو و برق، به‌همراه آزمایش رنگ‌ها روی پرده
+- کم‌رنگ تا زمان هشدار (اختیاری): تایمر ۵ ثانیه بعد از شروع کم‌رنگ می‌شود و با اولین هشدار برمی‌گردد
 - تنظیمات پیشرفته (منوی پنجره‌ی کنترل): اندازه، نسبت، فاصله از لبه‌ها، گردی گوشه‌ها، حاشیه، پررنگی، فونت، شکل نمایش زمان و نمایشگر تایمر؛ رنگ‌ها؛ تا سه مرحله‌ی هشدار (بر حسب دقیقه یا درصد زمان) و پایان وقت، هر کدام با رنگ و پالس (چشمک یا کم‌رنگ و پررنگ شدن)؛ و تغییر کلیدهای میانبر. پیش‌فرض‌ها همان ظاهر نسخه‌ی ۱ است
 - رابط فارسی و انگلیسی؛ زبان از ویندوز یا صفحه‌کلید فارسی تشخیص داده می‌شود و با گزینه‌ی English / فارسی در منو عوض می‌شود
 
@@ -69,7 +72,7 @@
 
 زبان و تنظیمات پیشرفته در فایل `settings.ini` کنار برنامه ذخیره می‌شوند. چون هر دو سیستم همین فایل را از یک پوشه اجرا می‌کنند، تنظیمات بین آن‌ها مشترک است: تغییر تنظیمات در پنجره‌ی کنترل با زدن «اعمال» ظرف یک ثانیه روی تایمر دیده می‌شود. برای بردن همین ظاهر به سیستم دیگر، `settings.ini` را کنار برنامه کپی کنید. «بازگشت به پیش‌فرض» ظاهر نسخه‌ی ۱ را برمی‌گرداند.
 
-هر دو سیستم باید یک نسخه از برنامه را اجرا کنند؛ نسخه‌ی ۲ با نسخه‌ی ۱ کار نمی‌کند. اگر تایمر قدیمی باشد، پنجره‌ی کنترل پیغام می‌دهد.
+هر دو سیستم باید یک نسخه از برنامه را اجرا کنند؛ نسخه‌ی 2.2 با نسخه‌های قبلی کار نمی‌کند. اگر نسخه‌ی تایمر فرق داشته باشد، پنجره‌ی کنترل پیغام می‌دهد؛ پنجره‌ی کنترل قدیمی با تایمر جدید «ارتباط با تایمر قطع است» نشان می‌دهد.
 
 ### روال هر ارائه
 
@@ -77,7 +80,15 @@
 
 وقتی تایمر در حال اجراست، دکمه‌های مدت و «ریست تایمر» قفل‌اند تا یک کلیک اشتباه وقت سخنران را پاک نکند.
 
+اگر وسط ارائه وقت سخنران عوض شد، **+1 دقیقه** یا **−1 دقیقه** را بزنید. تغییر کنار وضعیت نوشته می‌شود. وقتی یک دقیقه یا کمتر مانده، −1 غیرفعال است تا تایمر ناگهان قرمز نشود. «ریست تایمر» مدت اصلی را برمی‌گرداند. این دکمه‌ها در کرنومتر کار نمی‌کنند.
+
 اگر ارتباط شبکه قطع شود، تایمر روی سیستم ارائه‌دهنده به شمارش ادامه می‌دهد و پنجره‌ی کنترل پس از وصل شدن دوباره خودش برمی‌گردد.
+
+### چک قبل از مراسم
+
+در منوی پنجره‌ی کنترل، **چک قبل از مراسم** را بزنید. برنامه اجازه‌ی نوشتن در پوشه، زمان پاسخ تایمر، یکی بودن نسخه‌ها، تعداد نمایشگرها، باز بودن اسلایدشو و وصل بودن سیستم ارائه‌دهنده به برق را بررسی می‌کند و برای هر مشکل راه‌حل را می‌نویسد.
+
+**آزمایش روی پرده** حالت عادی، هشدارهای فعال و پایان وقت را هر کدام ۲ ثانیه روی اسلاید نشان می‌دهد تا رنگ‌ها را روی پروژکتور ببینید. هنگام اجرای تایمر غیرفعال است.
 
 ### کلیدهای میانبر (روی سیستم ارائه‌دهنده)
 
@@ -87,6 +98,7 @@
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> | انتخاب ۵ / ۱۰ / ۱۵ دقیقه |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | شروع / توقف |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> | یک دقیقه بیشتر / کمتر |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> | ریست تایمر |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | رفتن به گوشه‌ی بعدی |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | مخفی / نمایش |
@@ -139,7 +151,7 @@
 3. اگر کادر قرمز **فایروال ویندوز** را دیدید، **اجازه در فایروال ویندوز** را بزنید. پیامی روی **سیستم ارائه‌دهنده** باز می‌شود؛ همان‌جا **OK** و بعد در پیام ویندوز **Yes** را بزنید. ویندوز تأیید مدیر سیستم را از راه دور قبول نمی‌کند، پس یک نفر باید پشت سیستم ارائه‌دهنده باشد. تا این کار انجام نشود، آدرس روی گوشی باز نمی‌شود. یک بار برای هر سیستم کافی است؛ قبل از مراسم انجامش دهید. این اجازه فقط برای همین برنامه است، در شبکه‌های Private و اگر شبکه‌ی فعلی Public باشد، در شبکه‌های Public هم.
 4. QR code را با دوربین گوشی اسکن کنید یا آدرس را در مرورگر باز کنید. گوشی باید به همان شبکه وصل باشد. اگر چند آدرس در فهرست هست و اولی باز نشد، بعدی را امتحان کنید.
 
-صفحه‌ی مرورگر همه‌ی دکمه‌های پنجره‌ی کنترل و تنظیمات پیشرفته (ظاهر، هشدارها و کلیدهای میانبر، با پیش‌نمایش) را دارد. زبان و خود کنترل با مرورگر فقط از پنجره‌ی کنترل عوض می‌شوند.
+صفحه‌ی مرورگر همه‌ی دکمه‌های پنجره‌ی کنترل و تنظیمات پیشرفته (ظاهر، هشدارها و کلیدهای میانبر، با پیش‌نمایش) را دارد. چک قبل از مراسم فقط در پنجره‌ی کنترل است، و زبان و خود کنترل با مرورگر فقط از پنجره‌ی کنترل عوض می‌شوند.
 
 **امنیت:** آدرس یک کد تصادفی دارد و بدون آن هیچ درخواستی پذیرفته نمی‌شود. هر کسی که آدرس را داشته باشد می‌تواند تایمر را کنترل کند؛ با **کد جدید** و **اعمال**، آدرس‌های قبلی از کار می‌افتند. ارتباط رمزنگاری نشده است (HTTP)، پس آن را فقط در شبکه‌ای که به آن اعتماد دارید روشن کنید، نه در وای‌فای عمومی، و پورت را روی اینترنت باز نکنید.
 
@@ -235,6 +247,9 @@ It was used throughout the conference and worked without problems.
 - Keyboard shortcuts on the presentation computer as a backup
 - A single executable, nothing to install
 - Stopwatch (counts up)
+- Add or take a minute during a talk, without stopping the timer
+- [Pre-event check](#pre-event-check): shared folder, timer response, version, displays, slide show and power, plus a test of the colors on screen
+- Dim until the warning (optional): the timer dims 5 seconds after the start and returns at the first warning
 - Advanced settings (control window menu): size, ratio, distance from the edges, rounded corners, border, opacity, font, time format and which display; colors; up to three warning stages (in minutes or percent of the length) and time-up, each with its own colors and pulse (blink or fade); and your own hotkeys. The defaults look exactly like version 1
 - English and Persian interface: chosen from Windows (or an installed Persian keyboard) and switched with the English / فارسی menu item
 
@@ -254,7 +269,7 @@ Without a second computer, step 3 is enough; use the keyboard shortcuts.
 
 The language and the advanced settings are saved in `settings.ini` next to the program. Both computers run the file from the same folder, so they share it: after **Apply** in the control window, the timer shows the change within a second. To carry the same look to another computer, copy `settings.ini` next to the program there. **Reset to defaults** brings back the version 1 look.
 
-Both computers must run the same version; version 2 does not work with version 1. The control window says so if the timer is older.
+Both computers must run the same version; version 2.2 does not work with earlier ones. The control window says so if the timer is a different version; an older control window shows "No connection to the timer" with a newer timer.
 
 ### For each talk
 
@@ -262,7 +277,15 @@ Choose the length, press Start when the speaker begins, Stop at the end, then ch
 
 While the timer runs, the length buttons and Reset are locked so a stray click cannot wipe a speaker's time.
 
+If a speaker's time changes during the talk, press **+1 minute** or **−1 minute**. The change is shown beside the state. −1 is off when one minute or less remains, so the timer never turns red by surprise. Reset returns to the original length. These buttons do not work with the stopwatch.
+
 If the network drops, the timer keeps counting on the presentation computer and the control window reconnects by itself.
+
+### Pre-event check
+
+Choose **Pre-event check** in the control window's menu. It checks write access to the folder, how fast the timer answers, that both sides run the same version, the number of displays, whether a slide show is open, and whether the presentation computer is on mains power, and says how to fix each problem.
+
+**Test on screen** shows the normal look, the enabled warnings and time-up on the slides for 2 seconds each, so you can judge the colors on the projector. It is off while the timer runs.
 
 ### Keyboard shortcuts (presentation computer)
 
@@ -272,6 +295,7 @@ The defaults; change them in Advanced settings.
 |---|---|
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> | 5 / 10 / 15 minutes |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> | Start / stop |
+| <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd> | One minute more / less |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd> | Reset |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> | Next corner |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | Hide / show |
@@ -324,7 +348,7 @@ Instead of the control window, or along with it, you can control the timer from 
 3. If you see the red **Windows Firewall** box, press **Allow in Windows Firewall**. A message opens on the **presentation computer**: press **OK** there, then **Yes** in Windows' own question. Windows does not accept the administrator's approval remotely, so someone must be at the presentation computer. Until then the address does not open on a phone. Once per computer is enough; do it before the event. The permission is for this program only, on private networks, and on public ones too if the current network is public.
 4. Scan the QR code with the phone's camera, or open the address in a browser. The phone must be on the same network. If there are several addresses and the first does not open, try the next.
 
-The page has every button of the control window and the advanced settings (appearance, warnings and hotkeys, with a preview). The language and browser control itself can only be changed from the control window.
+The page has every button of the control window and the advanced settings (appearance, warnings and hotkeys, with a preview). The pre-event check is only in the control window, and the language and browser control itself can only be changed from the control window.
 
 **Security:** the address contains a random key, and nothing is accepted without it. Anyone who has the address can control the timer; **New key** and **Apply** make old addresses stop working. The connection is not encrypted (HTTP), so turn it on only on a network you trust, not on public Wi-Fi, and do not open the port to the internet.
 

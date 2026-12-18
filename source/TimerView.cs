@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -7,6 +8,9 @@ using System.Drawing.Text;
 public static class TimerView
 {
     public const int Overtime = Settings.StageCount + 1;
+    public const int DimAfterMs = 5000;
+    public const int DimFadeMs = 1000;
+    private const long SampleTotalMs = 600000;
 
     // ms > 0 rounds up, so the display reaches 00:00 exactly when time is up.
     public static string FormatTime(long ms, string format)
@@ -56,6 +60,33 @@ public static class TimerView
         return (float)(0.25 + 0.75 * (0.5 + 0.5 * Math.Cos(2 * Math.PI * phase)));
     }
 
+    // Opacity before the first warning: full for a few seconds, then down to the dimmed value.
+    public static float QuietOpacity(Settings settings, long sinceFullMs)
+    {
+        if (!settings.DimOn || sinceFullMs <= DimAfterMs) return settings.Opacity;
+        float low = Math.Min(settings.Dim, settings.Opacity);
+        float faded = Math.Min(1f, (sinceFullMs - DimAfterMs) / (float)DimFadeMs);
+        return settings.Opacity + (low - settings.Opacity) * faded;
+    }
+
+    // Normal, the enabled warnings in the order a talk meets them, and overtime.
+    public static List<int> DemoLevels(Settings settings)
+    {
+        List<int> levels = new List<int>();
+        for (int i = 1; i <= Settings.StageCount; i++) if (settings.GetStage(i).Enabled) levels.Add(i);
+        levels.Sort(delegate(int a, int b) { return settings.GetStage(b).ThresholdMs(SampleTotalMs).CompareTo(settings.GetStage(a).ThresholdMs(SampleTotalMs)); });
+        levels.Insert(0, 0);
+        levels.Add(Overtime);
+        return levels;
+    }
+
+    // An example time for a level, for the preview and the test on screen.
+    public static long SampleMs(Settings settings, int level, long inLevelMs)
+    {
+        if (level == 0) return 754000;
+        return level == Overtime ? -inLevelMs - 1000 : Math.Max(1000, settings.GetStage(level).ThresholdMs(SampleTotalMs) - inLevelMs);
+    }
+
     // The box for a monitor, by version 1 rules when the settings are the defaults.
     public static Rectangle Place(Rectangle monitor, Settings settings, int corner)
     {
@@ -101,11 +132,10 @@ public static class TimerView
             g.DrawRectangle(edge, area.Left, area.Top, area.Width - 1, area.Height - 1);
 
         Stage stage = settings.GetStage(level);
-        long remaining = level == 0 ? 754000 : level == Overtime ? -inLevelMs - 1000 : Math.Max(1000, stage.ThresholdMs(600000) - inLevelMs);
-        float alpha = level == 0 ? 1f : PulseAlpha(stage, inLevelMs);
+        float opacity = level == 0 ? QuietOpacity(settings, inLevelMs) : settings.Opacity * PulseAlpha(stage, inLevelMs);
         Rectangle box = Place(slide, settings, 0);
         g.SetClip(area);
-        Draw(g, box, settings, stage, FormatTime(remaining, settings.Format), settings.Opacity * alpha);
+        Draw(g, box, settings, stage, FormatTime(SampleMs(settings, level, inLevelMs), settings.Format), opacity);
         g.ResetClip();
     }
 

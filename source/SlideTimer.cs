@@ -13,8 +13,10 @@ using System.Windows.Forms;
 public class SlideTimer : Form
 {
     public const int MaxMinutes = 180;
-    public const string ProtocolVersion = "2";
+    public const string ProtocolVersion = "3";
     private const int HeartbeatMs = 1000;
+    private const int MinuteMs = 60000;
+    private const int DemoStepMs = 2000;
     private const int WmHotkey = 0x0312;
     private const uint ModNoRepeat = 0x4000;
 
@@ -35,8 +37,13 @@ public class SlideTimer : Form
     private readonly Stopwatch _sinceFirewallCheck = Stopwatch.StartNew();
     private readonly ConcurrentQueue<string> _webCommands = new ConcurrentQueue<string>(); // from server threads
     private volatile string _webStatus = "{}";
-    private long _durationMs;
-    private long _totalMs;
+    private long _durationMs; // with the minutes added or taken during the talk
+    private long _totalMs;    // the chosen length
+    private readonly Stopwatch _sinceFull = Stopwatch.StartNew(); // since something happened that should be seen undimmed
+    private Stopwatch _demo;  // runs while every look is being shown on screen
+    private List<int> _demoLevels;
+    private bool _hideAfterDemo;
+    private string _ping = ""; // sent back in the status, so the control window can time the round trip
     private string _mode = "down"; // down, or up (stopwatch)
     private int _corner;
     private string _painted = "";
@@ -68,7 +75,7 @@ public class SlideTimer : Form
         DoubleBuffered = true;
         Opacity = _settings.Opacity;
         _tick.Interval = 100;
-        _tick.Tick += delegate { ReloadSettings(); RunRemoteCommands(); RunWebCommands(); RefreshTimer(); WriteStatus(); };
+        _tick.Tick += delegate { ReloadSettings(); RunRemoteCommands(); RunWebCommands(); CheckDemo(); RefreshTimer(); WriteStatus(); };
     }
 
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -86,12 +93,37 @@ public class SlideTimer : Form
 
     private long RemainingMs { get { return _durationMs - _watch.ElapsedMilliseconds; } } // negative in overtime
 
-    private int CurrentLevel { get { return _mode == "up" ? 0 : TimerView.Level(_settings, RemainingMs, _totalMs); } }
+    private int DemoStep { get { return (int)(_demo.ElapsedMilliseconds / DemoStepMs); } }
+
+    private int CurrentLevel
+    {
+        get
+        {
+            if (_demo != null) return _demoLevels[Math.Min(DemoStep, _demoLevels.Count - 1)];
+            return _mode == "up" ? 0 : TimerView.Level(_settings, RemainingMs, _totalMs);
+        }
+    }
+
+    private long TimeInLevel
+    {
+        get { return _demo != null ? _demo.ElapsedMilliseconds % DemoStepMs : TimerView.TimeInLevel(_settings, CurrentLevel, RemainingMs, _totalMs); }
+    }
+
+    private string CurrentState { get { return _demo != null ? "demo" : DescribeState(_watch.IsRunning, _watch.ElapsedMilliseconds); } }
+
+    private int AddedMinutes { get { return _mode == "down" ? (int)((_durationMs - _totalMs) / MinuteMs) : 0; } }
+
+    // Only during a talk: before it, the length itself is chosen.
+    private bool CanAdd { get { return _mode == "down" && _demo == null && (_watch.IsRunning || _watch.ElapsedMilliseconds > 0); } }
+
+    // Taking the last minute would turn the timer red at once.
+    private bool CanTake { get { return CanAdd && RemainingMs > MinuteMs; } }
 
     private string CurrentText
     {
         get
         {
+            if (_demo != null) return TimerView.FormatTime(TimerView.SampleMs(_settings, CurrentLevel, TimeInLevel), _settings.Format);
             // Elapsed time is passed as negative so it rounds down like a stopwatch; the sign is dropped.
             if (_mode == "up") return TimerView.FormatTime(-_watch.ElapsedMilliseconds, _settings.Format).TrimStart('-');
             return TimerView.FormatTime(RemainingMs, _settings.Format);
@@ -155,6 +187,7 @@ public class SlideTimer : Form
         RegisterHotKeys();
         _placed = Rectangle.Empty;
         _painted = "";
+        _sinceFull.Restart();
     }
 
     private string WebFile { get { return Path.Combine(_remoteFolder, "web.txt"); } }
@@ -290,6 +323,13 @@ public class SlideTimer : Form
 
     private void RunRemoteCommand(string command)
     {
+        if (command.StartsWith("ping", StringComparison.Ordinal))
+        {
+            long ping;
+            if (long.TryParse(command.Substring(4), NumberStyles.None, CultureInfo.InvariantCulture, out ping)) _ping = ping.ToString(CultureInfo.InvariantCulture);
+            return;
+        }
+        EndDemo();
         int minutes;
         if (int.TryParse(command, NumberStyles.None, CultureInfo.InvariantCulture, out minutes))
         {
@@ -301,12 +341,15 @@ public class SlideTimer : Form
             case "up": SetStopwatch(); break;
             case "start": Start(); break;
             case "pause": _watch.Stop(); break;
-            case "reset": _watch.Reset(); break;
+            case "reset": Reset(); break;
+            case "plus": AddMinute(); break;
+            case "minus": TakeMinute(); break;
+            case "demo": StartDemo(); break; // not offered by the web page
             case "corner0": _corner = 0; break;
             case "corner1": _corner = 1; break;
             case "corner2": _corner = 2; break;
             case "corner3": _corner = 3; break;
-            case "show": Visible = true; break;
+            case "show": Visible = true; _sinceFull.Restart(); break;
             case "hide": Visible = false; break;
             case "firewall": AllowFirewall(); break; // not offered by the web page
             case "quit": Close(); break;
@@ -319,14 +362,21 @@ public class SlideTimer : Form
         if (_web != null) _webStatus = WebStatus();
         string status = string.Join("|", new string[]
         {
-            DescribeState(_watch.IsRunning, _watch.ElapsedMilliseconds),
+            CurrentState,
             CurrentText,
             CurrentLevel.ToString(),
-            _mode == "down" ? (_durationMs / 60000).ToString() : "0",
+            _mode == "down" ? (_totalMs / MinuteMs).ToString() : "0",
             _corner.ToString(),
             Visible ? "1" : "0",
             ProtocolVersion,
-            _mode
+            _mode,
+            AddedMinutes.ToString(CultureInfo.InvariantCulture),
+            (CanAdd ? "+" : "") + (CanTake ? "-" : ""),
+            Program.Version,
+            Screen.AllScreens.Length.ToString(),
+            FindWindow("screenClass", null) != IntPtr.Zero ? "1" : "0",
+            SystemInformation.PowerStatus.PowerLineStatus.ToString(), // Online, Offline or Unknown
+            _ping
         });
         if (status == _sentStatus && _sinceStatus.ElapsedMilliseconds < HeartbeatMs) return;
         try
@@ -342,10 +392,13 @@ public class SlideTimer : Form
     private string WebStatus()
     {
         Stage stage = _settings.GetStage(CurrentLevel);
-        return "{\"state\":" + WebControl.Text(DescribeState(_watch.IsRunning, _watch.ElapsedMilliseconds))
+        return "{\"state\":" + WebControl.Text(CurrentState)
             + ",\"time\":" + WebControl.Text(CurrentText)
             + ",\"level\":" + CurrentLevel
-            + ",\"minutes\":" + (_mode == "down" ? _durationMs / 60000 : 0)
+            + ",\"minutes\":" + (_mode == "down" ? _totalMs / MinuteMs : 0)
+            + ",\"added\":" + AddedMinutes
+            + ",\"canAdd\":" + (CanAdd ? "true" : "false")
+            + ",\"canTake\":" + (CanTake ? "true" : "false")
             + ",\"corner\":" + _corner
             + ",\"visible\":" + (Visible ? "true" : "false")
             + ",\"mode\":" + WebControl.Text(_mode)
@@ -363,6 +416,7 @@ public class SlideTimer : Form
 
     private void OnHotKey(string action)
     {
+        EndDemo();
         switch (action)
         {
             case "5min": SetMinutes(5); break;
@@ -371,9 +425,11 @@ public class SlideTimer : Form
             case "start":
                 if (_watch.IsRunning) _watch.Stop(); else Start();
                 break;
-            case "reset": _watch.Reset(); break;
+            case "reset": Reset(); break;
+            case "plus": AddMinute(); break;
+            case "minus": TakeMinute(); break;
             case "corner": _corner = (_corner + 1) % 4; break;
-            case "hide": Visible = !Visible; break;
+            case "hide": Visible = !Visible; _sinceFull.Restart(); break;
             case "quit": Close(); return;
         }
         RefreshTimer();
@@ -382,7 +438,7 @@ public class SlideTimer : Form
     private void SetMinutes(int minutes)
     {
         _mode = "down";
-        _durationMs = _totalMs = minutes * 60000L;
+        _durationMs = _totalMs = minutes * (long)MinuteMs;
         _watch.Reset();
     }
 
@@ -392,7 +448,47 @@ public class SlideTimer : Form
         _watch.Reset();
     }
 
-    private void Start() { _watch.Start(); }
+    private void Start()
+    {
+        if (_watch.IsRunning) return;
+        _sinceFull.Restart();
+        _watch.Start();
+    }
+
+    // Back to the chosen length, without the minutes added or taken.
+    private void Reset()
+    {
+        _watch.Reset();
+        _durationMs = _totalMs;
+    }
+
+    private void AddMinute() { if (CanAdd) ChangeLength(MinuteMs); }
+    private void TakeMinute() { if (CanTake) ChangeLength(-MinuteMs); }
+
+    private void ChangeLength(int ms)
+    {
+        _durationMs += ms;
+        _sinceFull.Restart();
+    }
+
+    // Shows every look in turn, so colors can be judged on the projector before the event.
+    private void StartDemo()
+    {
+        if (_watch.IsRunning) return;
+        _demoLevels = TimerView.DemoLevels(_settings);
+        _hideAfterDemo = !Visible;
+        Visible = true;
+        _demo = Stopwatch.StartNew();
+    }
+
+    private void CheckDemo() { if (_demo != null && DemoStep >= _demoLevels.Count) EndDemo(); }
+
+    private void EndDemo()
+    {
+        if (_demo == null) return;
+        _demo = null;
+        if (_hideAfterDemo) Visible = false;
+    }
 
     private void RefreshTimer()
     {
@@ -401,11 +497,14 @@ public class SlideTimer : Form
 
         int level = CurrentLevel;
         Stage stage = _settings.GetStage(level);
-        long inLevel = TimerView.TimeInLevel(_settings, level, RemainingMs, _totalMs);
+        long inLevel = TimeInLevel;
         float alpha = TimerView.PulseAlpha(stage, inLevel);
         bool pulsing = level > 0 && stage.Pulse != "none" && (stage.PulseForMs == 0 || inLevel <= stage.PulseForMs);
-        _tick.Interval = pulsing ? 40 : 100; // smooth enough for a fade
-        double opacity = Math.Round(_settings.Opacity * alpha, 2);
+        bool mayDim = _settings.DimOn && _demo == null && _mode == "down" && _watch.IsRunning && level == 0;
+        long sinceFull = _sinceFull.ElapsedMilliseconds;
+        _tick.Interval = pulsing || (mayDim && sinceFull < TimerView.DimAfterMs + TimerView.DimFadeMs) ? 40 : 100; // smooth enough for a fade
+        float full = mayDim ? TimerView.QuietOpacity(_settings, sinceFull) : _settings.Opacity;
+        double opacity = Math.Round(full * alpha, 2);
         if (Opacity != opacity) Opacity = opacity;
 
         string state = CurrentText + level;

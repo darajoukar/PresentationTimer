@@ -9,12 +9,14 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Slide Timer")]
 [assembly: AssemblyCompany("Dara Joukar")]
 [assembly: AssemblyCopyright("Dara Joukar")]
-[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyVersion("2.2.0.0")]
 
 // Usage: SlideTimer.exe [timer [minutes] | control | test]; with no arguments it asks.
 public static class Program
 {
     public const string RepositoryUrl = "https://github.com/darajoukar/PresentationTimer";
+
+    public static string Version { get { return typeof(Program).Assembly.GetName().Version.ToString(3); } }
 
     [STAThread]
     public static int Main(string[] args)
@@ -121,6 +123,10 @@ public static class Program
         bool[,] qr = QrCode.Encode("http://192.168.1.20:8080/?k=abcdefghijkmnpqrst2");
         int qrHash = 0; // of a code checked with a real QR reader
         foreach (bool dark in qr) qrHash = unchecked(qrHash * 31 + (dark ? 1 : 0));
+        Settings dim = Settings.Parse(new[] { "dim_on=1", "dim=25", "opacity=85" });
+        string[] good = { "1", "ready", "10:00", "0", "10", "0", "1", SlideTimer.ProtocolVersion, "down", "0", "", Version, "2", "1", "Online", "7" };
+        string[] old = { "1", "ready", "10:00", "0", "10", "0", "1", "2", "down" };
+        string[] other = { "1", "ready", "10:00", "0", "10", "0", "1", SlideTimer.ProtocolVersion, "down", "0", "", "9.9.9", "1", "0", "Offline", "7" };
         string app = @"v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|Profile=Private|App=C:\t.exe|Name=x|";
         Settings blink = Settings.Parse(new[] { "stage1_pulse=blink", "stage1_for=1" });
         return TimerView.FormatTime(900000, "mmss") == "15:00"
@@ -152,6 +158,13 @@ public static class Program
             && TimerView.PulseAlpha(blink.GetStage(1), 100) == 1f
             && TimerView.PulseAlpha(blink.GetStage(1), 600) == 0.25f
             && TimerView.PulseAlpha(blink.GetStage(1), 1600) == 1f
+            && TimerView.QuietOpacity(d, 60000) == 0.85f && TimerView.QuietOpacity(dim, 5000) == 0.85f
+            && Math.Abs(TimerView.QuietOpacity(dim, 5500) - 0.55f) < 0.001f && Math.Abs(TimerView.QuietOpacity(dim, 60000) - 0.25f) < 0.001f
+            && string.Join(",", TimerView.DemoLevels(d)) == "0,1,4" && string.Join(",", TimerView.DemoLevels(stages)) == "0,2,3,1,4"
+            && CheckForm.Marks(null, good, 80) == "++++++" && CheckForm.Marks("x", good, 80) == "-+++++"
+            && CheckForm.Marks(null, null, -1) == "+-????" && CheckForm.Marks(null, good, 1500) == "+!++++"
+            && CheckForm.Marks(null, old, -1) == "+--???" && CheckForm.Marks(null, other, 80) == "++-!!-"
+            && WebControl.IsCommand("plus") && WebControl.IsCommand("minus") && !WebControl.IsCommand("demo") && !WebControl.IsCommand("ping1")
             && bad.SizePercent == 7 && bad.Opacity == 0.85f && bad.Color("normal_bg") == Color.FromArgb(255, 0, 0, 0)
             && bad.Format == "mmss" && bad.GetStage(1).Speed == 1
             && language.Get("language") == "en" && language.SizePercent == 7

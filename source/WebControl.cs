@@ -55,7 +55,7 @@ public class WebControl
     {
         int minutes;
         if (int.TryParse(command, NumberStyles.None, CultureInfo.InvariantCulture, out minutes)) return minutes >= 1 && minutes <= SlideTimer.MaxMinutes;
-        return Array.IndexOf(new[] { "up", "start", "pause", "reset", "corner0", "corner1", "corner2", "corner3", "show", "hide", "quit" }, command) >= 0;
+        return Array.IndexOf(new[] { "up", "start", "pause", "reset", "plus", "minus", "corner0", "corner1", "corner2", "corner3", "show", "hide", "quit" }, command) >= 0;
     }
 
     // Only the settings on the page may be changed from it: not the language, and not the web access itself.
@@ -111,7 +111,7 @@ public class WebControl
         using (Graphics g = Graphics.FromImage(bitmap))
         using (MemoryStream stream = new MemoryStream())
         {
-            TimerView.DrawPreview(g, new Rectangle(0, 0, bitmap.Width, bitmap.Height), settings, level, 0);
+            TimerView.DrawPreview(g, new Rectangle(0, 0, bitmap.Width, bitmap.Height), settings, level, level == 0 ? TimerView.DimAfterMs + TimerView.DimFadeMs : 0);
             bitmap.Save(stream, ImageFormat.Png);
             return HttpReply.Of("image/png", stream.ToArray());
         }
@@ -177,6 +177,7 @@ public class WebControl
             { "min5", Strings.Minutes(5) }, { "min10", Strings.Minutes(10) }, { "min15", Strings.Minutes(15) }, { "stopwatch", Strings.Stopwatch },
             { "custom", Strings.Custom }, { "customMinutes", Strings.CustomMinutes },
             { "start", Strings.Start }, { "pause", Strings.Pause }, { "resume", Strings.Resume }, { "reset", Strings.Reset },
+            { "plus", Strings.AddMinute }, { "minus", Strings.TakeMinute }, { "added", Strings.Added("{0}") }, { "demo", Strings.Demo },
             { "corner0", Strings.Corners[0] }, { "corner1", Strings.Corners[1] }, { "corner2", Strings.Corners[2] }, { "corner3", Strings.Corners[3] },
             { "show", Strings.Show }, { "hide", Strings.Hide }, { "quit", Strings.Quit }, { "quitConfirm", Strings.QuitConfirm },
             { "disconnected", Strings.Disconnected }, { "overtime", Strings.Overtime }, { "running", Strings.Running }, { "paused", Strings.Paused }, { "ready", Strings.Ready },

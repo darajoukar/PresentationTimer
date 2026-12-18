@@ -12,13 +12,13 @@ public class Settings
 {
     public const int StageCount = 3;
 
-    public static readonly string[] HotKeyActions = { "5min", "10min", "15min", "start", "reset", "corner", "hide", "quit" };
+    public static readonly string[] HotKeyActions = { "5min", "10min", "15min", "start", "reset", "corner", "hide", "quit", "plus", "minus" };
 
     // Defaults reproduce version 1 exactly.
     private static readonly string[,] DefaultValues =
     {
         { "size", "7" }, { "ratio", "2.5" }, { "margin_x", "25" }, { "margin_y", "25" },
-        { "radius", "0" }, { "border", "0" }, { "border_color", "#FFFFFF" }, { "opacity", "85" },
+        { "radius", "0" }, { "border", "0" }, { "border_color", "#FFFFFF" }, { "opacity", "85" }, { "dim_on", "0" }, { "dim", "25" },
         { "font", "Segoe UI Semibold" }, { "bold", "0" }, { "text", "68" }, { "format", "mmss" }, { "monitor", "auto" },
         { "normal_fg", "#FFFFFF" }, { "normal_bg", "#000000" },
         { "stage1_on", "1" }, { "stage1_at", "1" }, { "stage1_unit", "min" }, { "stage1_fg", "#000000" }, { "stage1_bg", "#FFFFFF" },
@@ -30,6 +30,7 @@ public class Settings
         { "overtime_fg", "#FFFFFF" }, { "overtime_bg", "#C80000" }, { "overtime_pulse", "none" }, { "overtime_speed", "1" }, { "overtime_for", "0" },
         { "key_5min", "Ctrl+Alt+1" }, { "key_10min", "Ctrl+Alt+2" }, { "key_15min", "Ctrl+Alt+3" }, { "key_start", "Ctrl+Alt+S" },
         { "key_reset", "Ctrl+Alt+R" }, { "key_corner", "Ctrl+Alt+C" }, { "key_hide", "Ctrl+Alt+H" }, { "key_quit", "Ctrl+Alt+Q" },
+        { "key_plus", "Ctrl+Alt+Up" }, { "key_minus", "Ctrl+Alt+Down" },
         { "web", "0" }, { "web_port", "8080" }, { "web_key", "" },
     };
 
@@ -155,6 +156,8 @@ public class Settings
     public float Radius { get { return Number("radius", 0, 50); } }
     public float Border { get { return Number("border", 0, 20); } }
     public float Opacity { get { return Number("opacity", 20, 100) / 100f; } }
+    public bool DimOn { get { return Flag("dim_on"); } }
+    public float Dim { get { return Number("dim", 0, 100) / 100f; } }
     public float TextPercent { get { return Number("text", 20, 95); } }
     public string Format { get { return Choice("format", "mmss", "hmmss", "m"); } }
     public string Monitor { get { return Get("monitor"); } }
