@@ -158,6 +158,12 @@ public static class Strings
     public static string WebKeyLabel { get { return T("کد دسترسی", "Access key"); } }
     public static string WebNewKey { get { return T("کد جدید", "New key"); } }
     public static string WebAddress { get { return T("آدرس (با دوربین گوشی اسکن کنید)", "Address (scan with the phone's camera)"); } }
+    public static string WebAddressOf(int number, int count)
+    {
+        if (count < 2) return WebAddress;
+        return T("آدرس " + number + " از " + count + " (با دوربین گوشی اسکن کنید)", "Address " + number + " of " + count + " (scan with a phone)");
+    }
+    public static string WebManyAddresses(int count) { return T("سیستم ارائه‌دهنده " + count + " آدرس دارد و همه فعال‌اند. آدرسی را انتخاب کنید که با گوشی در یک شبکه است؛ معمولاً اولی.", "The presentation computer has " + count + " addresses, and all of them work. Choose the one on the phone's network, usually the first."); }
     public static string WebCopy { get { return T("کپی آدرس", "Copy address"); } }
     public static string WebPressApply { get { return T("برای فعال شدن تغییرها «اعمال» را بزنید.", "Press Apply to put the changes into effect."); } }
     public static string WebOff { get { return T("خاموش است.", "Off."); } }

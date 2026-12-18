@@ -193,7 +193,7 @@ public class SlideTimer : Form
     private string WebFile { get { return Path.Combine(_remoteFolder, "web.txt"); } }
 
     // Starts, stops or moves the web server when its settings change, and tells the settings dialog the result in web.txt:
-    // "off", "on|port|key|address,address...|firewall state" or "error|port|message".
+    // "off", "on|port|key|address=adapter,address=adapter...|firewall state" or "error|port|message".
     private void StartWeb()
     {
         string setup = _settings.WebOn ? _settings.WebPort + "|" + _settings.Get("web_key") : "";

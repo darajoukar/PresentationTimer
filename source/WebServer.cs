@@ -218,10 +218,14 @@ public class WebServer
     }
 
     // This computer's addresses on the local network; those with a gateway (the real network, not virtual adapters) come first.
+    // A network adapter's name can be anything; these characters separate the parts of web.txt.
+    public static string CleanName(string name) { return name.Replace('|', ' ').Replace(',', ' ').Replace('=', ' ').Trim(); }
+
     public static List<string> Addresses()
     {
         List<string> first = new List<string>();
         List<string> others = new List<string>();
+        List<string> virtuals = new List<string>();
         foreach (NetworkInterface adapter in NetworkInterface.GetAllNetworkInterfaces())
         {
             if (adapter.OperationalStatus != OperationalStatus.Up || adapter.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
@@ -229,12 +233,15 @@ public class WebServer
             foreach (UnicastIPAddressInformation address in properties.UnicastAddresses)
             {
                 if (address.Address.AddressFamily != AddressFamily.InterNetwork) continue;
-                string text = address.Address.ToString();
-                if (text.StartsWith("169.254.", StringComparison.Ordinal)) continue; // no network
-                (properties.GatewayAddresses.Count > 0 ? first : others).Add(text);
+                string ip = address.Address.ToString();
+                if (ip.StartsWith("169.254.", StringComparison.Ordinal)) continue; // no network
+                // A VPN has a gateway too, but phones cannot reach it.
+                bool real = adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 || adapter.NetworkInterfaceType == NetworkInterfaceType.Ethernet;
+                (!real ? virtuals : properties.GatewayAddresses.Count > 0 ? first : others).Add(ip + "=" + CleanName(adapter.Name));
             }
         }
         first.AddRange(others);
+        first.AddRange(virtuals);
         return first;
     }
 }

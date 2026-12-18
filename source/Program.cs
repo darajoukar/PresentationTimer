@@ -184,6 +184,7 @@ public static class Program
             && HttpCall.Parse("DELETE / HTTP/1.1") == null && HttpCall.Parse("nonsense") == null
             && HttpCall.Parse("POST /cmd HTTP/1.1\r\nContent-Length: -5") == null
             && WebServer.SameText("abc", "abc") && !WebServer.SameText("abd", "abc") && !WebServer.SameText("ab", "abc") && !WebServer.SameText("", "")
+            && WebServer.CleanName("a|b,c=d ") == "a b c d"
             && WebControl.IsCommand("180") && WebControl.IsCommand("corner3") && !WebControl.IsCommand("181") && !WebControl.IsCommand("0") && !WebControl.IsCommand("format c:")
             && WebControl.Text("a\"<\n") == "\"a\\\"\\u003c\\u000a\""
             && QrCode.FormatBits(5) == 0x40CE && qr.GetLength(0) == 33 && qrHash == 1013798538 && QrCode.Encode(new string('a', 107)) == null

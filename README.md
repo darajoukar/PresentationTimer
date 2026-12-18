@@ -149,7 +149,7 @@
 1. در پنجره‌ی کنترل، **تنظیمات پیشرفته** و زبانه‌ی **کنترل با مرورگر** را باز کنید (پنجره‌ی کنترل را می‌توانید روی خود سیستم ارائه‌دهنده هم اجرا کنید).
 2. **فعال** را بزنید، در صورت نیاز پورت را عوض کنید (پیش‌فرض 8080) و **اعمال** را بزنید.
 3. اگر کادر قرمز **فایروال ویندوز** را دیدید، **اجازه در فایروال ویندوز** را بزنید. پیامی روی **سیستم ارائه‌دهنده** باز می‌شود؛ همان‌جا **OK** و بعد در پیام ویندوز **Yes** را بزنید. ویندوز تأیید مدیر سیستم را از راه دور قبول نمی‌کند، پس یک نفر باید پشت سیستم ارائه‌دهنده باشد. تا این کار انجام نشود، آدرس روی گوشی باز نمی‌شود. یک بار برای هر سیستم کافی است؛ قبل از مراسم انجامش دهید. این اجازه فقط برای همین برنامه است، در شبکه‌های Private و اگر شبکه‌ی فعلی Public باشد، در شبکه‌های Public هم.
-4. QR code را با دوربین گوشی اسکن کنید یا آدرس را در مرورگر باز کنید. گوشی باید به همان شبکه وصل باشد. اگر چند آدرس در فهرست هست و اولی باز نشد، بعدی را امتحان کنید.
+4. QR code را با دوربین گوشی اسکن کنید یا آدرس را در مرورگر باز کنید. گوشی باید به همان شبکه وصل باشد. اگر سیستم ارائه‌دهنده چند کارت شبکه‌ی فعال داشته باشد، تعداد آدرس‌ها و نام کارت هر کدام (مثلاً Wi-Fi) نوشته می‌شود. همه‌ی آدرس‌ها هم‌زمان کار می‌کنند؛ فهرست فقط تعیین می‌کند QR code برای کدام باشد. آدرسی را انتخاب کنید که با گوشی در یک شبکه است، و اگر باز نشد، بعدی را امتحان کنید.
 
 صفحه‌ی مرورگر همه‌ی دکمه‌های پنجره‌ی کنترل و تنظیمات پیشرفته (ظاهر، هشدارها و کلیدهای میانبر، با پیش‌نمایش) را دارد. چک قبل از مراسم فقط در پنجره‌ی کنترل است، و زبان و خود کنترل با مرورگر فقط از پنجره‌ی کنترل عوض می‌شوند.
 
@@ -346,7 +346,7 @@ Instead of the control window, or along with it, you can control the timer from 
 1. In the control window, open **Advanced settings** and the **Browser control** tab (the control window can also run on the presentation computer itself).
 2. Tick **On**, change the port if needed (8080 by default) and press **Apply**.
 3. If you see the red **Windows Firewall** box, press **Allow in Windows Firewall**. A message opens on the **presentation computer**: press **OK** there, then **Yes** in Windows' own question. Windows does not accept the administrator's approval remotely, so someone must be at the presentation computer. Until then the address does not open on a phone. Once per computer is enough; do it before the event. The permission is for this program only, on private networks, and on public ones too if the current network is public.
-4. Scan the QR code with the phone's camera, or open the address in a browser. The phone must be on the same network. If there are several addresses and the first does not open, try the next.
+4. Scan the QR code with the phone's camera, or open the address in a browser. The phone must be on the same network. If the presentation computer has several active network adapters, the tab shows how many addresses there are and the adapter of each (such as Wi-Fi). All of them work at the same time; the list only chooses which one the QR code is for. Choose the one on the phone's network, and if it does not open, try the next.
 
 The page has every button of the control window and the advanced settings (appearance, warnings and hotkeys, with a preview). The pre-event check is only in the control window, and the language and browser control itself can only be changed from the control window.
 

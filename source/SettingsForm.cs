@@ -31,6 +31,16 @@ public class SettingsForm : Form
     private readonly Label _firewallText = new Label();
     private readonly Button _firewallAllow = new Button();
 
+    private readonly TextBox _webUrl = new TextBox();
+    private readonly Label _webHint = new Label();
+
+    private class WebAddress
+    {
+        public readonly string Url, Label;
+        public WebAddress(string url, string label) { Url = url; Label = label; }
+        public override string ToString() { return Label; }
+    }
+
     private class PreviewPanel : Panel
     {
         public PreviewPanel() { DoubleBuffered = true; ResizeRedraw = true; }
@@ -442,32 +452,49 @@ public class SettingsForm : Form
         panel.Visible = false;
         panel.ColumnCount = 1;
         panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 300));
         panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        _webTitle.Text = Strings.WebAddress;
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // the QR code takes what the rest leaves
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         _webTitle.AutoSize = true;
-        _webTitle.Margin = new Padding(3, 3, 3, 6);
+        _webTitle.Font = new Font(Font, FontStyle.Bold);
+        _webTitle.Margin = new Padding(3, 3, 3, 3);
         panel.Controls.Add(_webTitle, 0, 0);
+        _webHint.AutoSize = true;
+        _webHint.MaximumSize = new Size(300, 0);
+        _webHint.Margin = new Padding(3, 0, 3, 3);
+        panel.Controls.Add(_webHint, 0, 1);
         _webQr.Dock = DockStyle.Fill;
         _webQr.AccessibleName = Strings.WebAddress;
         _webQr.Paint += delegate(object sender, PaintEventArgs e) { DrawQr(e.Graphics); };
-        panel.Controls.Add(_webQr, 0, 1);
+        panel.Controls.Add(_webQr, 0, 3);
         _webUrls.DropDownStyle = ComboBoxStyle.DropDownList;
         _webUrls.RightToLeft = RightToLeft.No;
         _webUrls.AccessibleName = Strings.WebAddress;
-        _webUrls.Font = new Font("Segoe UI", 9f);
-        _webUrls.DropDownWidth = 420;
         _webUrls.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        _webUrls.SelectedIndexChanged += delegate { _webQr.Invalidate(); };
+        _webUrls.SelectedIndexChanged += delegate { ShowAddress(); };
         panel.Controls.Add(_webUrls, 0, 2);
+        _webUrl.ReadOnly = true;
+        _webUrl.RightToLeft = RightToLeft.No;
+        _webUrl.AccessibleName = Strings.WebAddress;
+        _webUrl.Font = new Font("Segoe UI", 8.5f);
+        _webUrl.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        panel.Controls.Add(_webUrl, 0, 4);
         _webCopy.Text = Strings.WebCopy;
         _webCopy.AutoSize = true;
         _webCopy.MinimumSize = new Size(110, 34);
-        _webCopy.Click += delegate { if (_webUrls.SelectedItem != null) Clipboard.SetText((string)_webUrls.SelectedItem); };
-        panel.Controls.Add(_webCopy, 0, 3);
+        _webCopy.Click += delegate { if (_webUrl.TextLength > 0) Clipboard.SetText(_webUrl.Text); };
+        panel.Controls.Add(_webCopy, 0, 5);
         return panel;
+    }
+
+    private void ShowAddress()
+    {
+        WebAddress address = _webUrls.SelectedItem as WebAddress;
+        _webUrl.Text = address == null ? "" : address.Url;
+        _webTitle.Text = Strings.WebAddressOf(_webUrls.SelectedIndex + 1, _webUrls.Items.Count);
+        _webQr.Invalidate();
     }
 
     private void ShowWebKey() { _webKey.Text = _settings.Get("web_key"); ShowWeb(_webReport); }
@@ -493,7 +520,7 @@ public class SettingsForm : Form
         string[] parts = (report ?? "").Split('|');
         string wanted = _settings.WebOn ? _settings.WebPort + "|" + _settings.Get("web_key") : "";
         string live = parts[0] == "on" && parts.Length == 5 ? parts[1] + "|" + parts[2] : "";
-        List<string> urls = new List<string>();
+        List<WebAddress> urls = new List<WebAddress>();
         string state;
         if (parts[0] == "error" && parts.Length >= 3 && _settings.WebOn && parts[1] == _settings.WebPort.ToString()) state = Strings.WebFailed(_settings.WebPort) + parts[2];
         else if (wanted != live && report != null) state = Strings.WebPressApply;
@@ -501,19 +528,29 @@ public class SettingsForm : Form
         else if (report == null) state = Strings.WebWaiting;
         else
         {
-            foreach (string address in parts[3].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) urls.Add("http://" + address + ":" + parts[1] + "/?k=" + parts[2]);
+            foreach (string address in parts[3].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) 
+            {
+                string[] pair = address.Split('='); // address, network adapter
+                urls.Add(new WebAddress("http://" + pair[0] + ":" + parts[1] + "/?k=" + parts[2], (pair.Length > 1 ? pair[1] + "  \u2013  " : "") + pair[0]));
+            }
             state = urls.Count == 0 ? Strings.WebNoNetwork : "";
         }
         ShowFirewall(urls.Count > 0 ? parts[4] : "");
         _webState.Text = state;
         _webState.Visible = state.Length > 0;
-        _webTitle.Visible = _webUrls.Visible = _webQr.Visible = _webCopy.Visible = urls.Count > 0;
-        if (string.Join("\n", urls.ToArray()) == _webShown) return;
-        _webShown = string.Join("\n", urls.ToArray());
+        _webTitle.Visible = _webUrls.Visible = _webQr.Visible = _webUrl.Visible = _webCopy.Visible = urls.Count > 0;
+        _webHint.Visible = urls.Count > 1;
+        _webHint.Text = Strings.WebManyAddresses(urls.Count);
+        string shown = "";
+        foreach (WebAddress address in urls) shown += address.Url + " " + address.Label + "\n";
+        if (shown == _webShown) return;
+        _webShown = shown;
+        // A network that comes or goes must not move the QR code away from the chosen address.
+        string chosen = _webUrl.Text;
         _webUrls.Items.Clear();
         _webUrls.Items.AddRange(urls.ToArray());
-        if (urls.Count > 0) _webUrls.SelectedIndex = 0;
-        _webQr.Invalidate();
+        if (urls.Count > 0) _webUrls.SelectedIndex = Math.Max(0, urls.FindIndex(delegate(WebAddress address) { return address.Url == chosen; }));
+        ShowAddress();
     }
 
     private void ShowFirewall(string state)
@@ -529,14 +566,13 @@ public class SettingsForm : Form
     private void DrawQr(Graphics g)
     {
         g.Clear(Color.White);
-        string url = _webUrls.SelectedItem as string;
-        bool[,] modules = url == null ? null : QrCode.Encode(url);
+        bool[,] modules = _webUrl.TextLength == 0 ? null : QrCode.Encode(_webUrl.Text);
         if (modules == null) return;
         int size = modules.GetLength(0);
         int scale = Math.Min(_webQr.Width, _webQr.Height) / (size + 8); // 4 light modules around it, as scanners expect
-        int offset = (_webQr.Width - size * scale) / 2;
+        int left = (_webQr.Width - size * scale) / 2, top = (_webQr.Height - size * scale) / 2;
         for (int y = 0; y < size; y++)
             for (int x = 0; x < size; x++)
-                if (modules[y, x]) g.FillRectangle(Brushes.Black, offset + x * scale, offset + y * scale, scale, scale);
+                if (modules[y, x]) g.FillRectangle(Brushes.Black, left + x * scale, top + y * scale, scale, scale);
     }
 }

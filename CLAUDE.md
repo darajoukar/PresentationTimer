@@ -26,7 +26,7 @@ Silent countdown overlay on top of PowerPoint slide shows, controlled from a sec
 
 - Off by default (`web`, `web_port`, `web_key` in `settings.ini`). The server runs inside the timer: `WebServer.cs` (HTTP on `TcpListener`, because `HttpListener` needs admin rights), `WebControl.cs` (routes), `web.html` (the page, an embedded resource), `QrCode.cs` (own encoder). Every request needs `?k=<web_key>`.
 - Requests run on pool threads: timer commands go through a queue to the UI thread, and settings go through `settings.ini`. An exception escaping a pool thread would close the timer during a talk; keep `WebServer.Answer` catching everything.
-- The timer reports to the settings dialog in `remote\web.txt`: `off`, `on|port|key|address,...|firewall` (`allowed`, `blocked`, `asking`, `unknown`) or `error|port|message`.
+- The timer reports to the settings dialog in `remote\web.txt`: `off`, `on|port|key|address=adapter name,...|firewall` (`allowed`, `blocked`, `asking`, `unknown`) or `error|port|message`.
 - The page cannot change `language` or `web*`. Settings fields live in `SettingsSchema.cs`, shared by the dialog and the page: add a setting there and in `Settings.DefaultValues`.
 - An empty hotkey means the default, so a removed one is stored as `none`.
 - `Firewall.cs` reads Windows Firewall rules from the registry (no admin) and adds an allow rule through an elevated `netsh`. The dialog sends the `firewall` command; the timer shows a message and the UAC prompt on the presentation computer. The web page cannot send it.
