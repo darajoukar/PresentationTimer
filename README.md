@@ -179,7 +179,7 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 ## تقدیم
 
-تقدیم به **پروفسور سینا دوبرادران** و **تیم اجرایی همایش**، به پاس تمام زحمات و تلاش‌های شبانه‌روزی برای برگزاری همایش.
+تقدیم به **پروفسور سینا دوبرادران** و **تیم اجرایی همایش**، به پاس تمام زحمات و تلاش‌های شبانه‌روزی برای برگزاری بیست و نهمین همایش ملی و دهمین همایش بین المللی بهداشت محیط در بوشهر.
 
 ## سازنده و مجوز
 
@@ -377,7 +377,7 @@ The executable in Releases is built from this source by [GitHub Actions](../../a
 
 ## Dedication
 
-Dedicated to **Professor Sina Dobaradaran** and **the conference's executive team**, in recognition of all their hard work and tireless, round-the-clock efforts to organize the conference.
+Dedicated to **Professor Sina Dobaradaran** and **the conference's executive team**, in recognition of all their hard work and tireless, round-the-clock efforts to organize the 29th National and 10th International Conference on Environmental Health in Bushehr.
 
 ## Author and license
 
