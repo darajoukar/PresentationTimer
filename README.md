@@ -1,5 +1,7 @@
 <div dir="rtl">
 
+<p align="center"><img src="docs/header.png" alt="تایمر ارائه: زمان باقی‌مانده روی اسلاید و همان زمان در صفحه‌ی کنترل گوشی"></p>
+
 # تایمر ارائه
 
 <p align="center">
@@ -204,6 +206,8 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 </div>
 
 ---
+
+<p align="center"><img src="docs/header-en.png" alt="Presentation Timer: the remaining time on a slide, and the same time on a phone's control page"></p>
 
 # Presentation Timer
 
