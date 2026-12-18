@@ -2,11 +2,20 @@
 
 # تایمر ارائه
 
+<p align="center">
+<a href="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml"><img src="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+<a href="https://github.com/darajoukar/PresentationTimer/releases/latest"><img src="https://img.shields.io/github/v/release/darajoukar/PresentationTimer" alt="Release"></a>
+<a href="https://github.com/darajoukar/PresentationTimer/releases"><img src="https://img.shields.io/github/downloads/darajoukar/PresentationTimer/total" alt="Downloads"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/darajoukar/PresentationTimer" alt="License: MIT"></a>
+</p>
+
 تایمر شمارش معکوس بی‌صدا و مینیمال که روی اسلایدشوی پاورپوینت دیده می‌شود و از یک سیستم دیگر در شبکه کنترل می‌شود.
+
+<p align="center"><a href="https://github.com/darajoukar/PresentationTimer/releases/latest/download/SlideTimer.exe"><img src="https://img.shields.io/badge/Download-SlideTimer.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="دانلود SlideTimer.exe"></a></p>
 
 [English](#presentation-timer)
 
-<p align="center"><img src="docs/slide.png" width="640" alt="تایمر در گوشه‌ی اسلایدشو"></p>
+<p align="center"><img src="docs/timer.gif" width="800" alt="تایمر در گوشه‌ی اسلایدشو: دقیقه‌ی آخر سفید و پایان وقت قرمز با شمارش منفی"></p>
 
 <p align="center"><img src="docs/states.png" alt="حالت عادی، دقیقه‌ی آخر، پایان وقت"><br>حالت عادی · دقیقه‌ی آخر · پایان وقت و شمارش منفی</p>
 
@@ -107,9 +116,20 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 # Presentation Timer
 
+<p align="center">
+<a href="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml"><img src="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+<a href="https://github.com/darajoukar/PresentationTimer/releases/latest"><img src="https://img.shields.io/github/v/release/darajoukar/PresentationTimer" alt="Release"></a>
+<a href="https://github.com/darajoukar/PresentationTimer/releases"><img src="https://img.shields.io/github/downloads/darajoukar/PresentationTimer/total" alt="Downloads"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/darajoukar/PresentationTimer" alt="License: MIT"></a>
+</p>
+
 A silent, minimal countdown timer that stays on top of a PowerPoint slide show and can be controlled from another computer on the network.
 
-<p align="center"><img src="docs/slide-overtime.png" width="640" alt="Time is up: the timer turns red and counts into negative time"></p>
+<p align="center"><a href="https://github.com/darajoukar/PresentationTimer/releases/latest/download/SlideTimer.exe"><img src="https://img.shields.io/badge/Download-SlideTimer.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Download SlideTimer.exe"></a></p>
+
+[فارسی](#تایمر-ارائه)
+
+<p align="center"><img src="docs/timer.gif" width="800" alt="The timer in a corner of the slide show: white in the last minute, red with a negative count when time is up"></p>
 
 ## The story
 
