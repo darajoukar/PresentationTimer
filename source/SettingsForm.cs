@@ -16,13 +16,30 @@ public class SettingsForm : Form
     private readonly Timer _animation = new Timer();
     private bool _loading;
 
+    private readonly TextBox _webKey = new TextBox();
+    private readonly Label _webState = new Label();
+    private readonly Label _webTitle = new Label();
+    private readonly ComboBox _webUrls = new ComboBox();
+    private readonly PreviewPanel _webQr = new PreviewPanel();
+    private readonly Button _webCopy = new Button();
+    private readonly Timer _webCheck = new Timer();
+    private string _webReport;
+    private string _webShown = "";
+    private bool _webReading;
+    private readonly Action<string> _send;
+    private readonly FlowLayoutPanel _firewall = new FlowLayoutPanel();
+    private readonly Label _firewallText = new Label();
+    private readonly Button _firewallAllow = new Button();
+
     private class PreviewPanel : Panel
     {
         public PreviewPanel() { DoubleBuffered = true; ResizeRedraw = true; }
     }
 
-    public SettingsForm(Settings settings)
+    // send: passes a command to the timer, like the control window's buttons.
+    public SettingsForm(Settings settings, Action<string> send)
     {
+        _send = send;
         _settings = settings;
         Text = Strings.AdvancedSettings;
         Icon = Program.LoadIcon();
@@ -69,9 +86,7 @@ public class SettingsForm : Form
         levelRow.Controls.Add(levelLabel);
         _previewLevel.DropDownStyle = ComboBoxStyle.DropDownList;
         _previewLevel.Width = 220;
-        _previewLevel.Items.Add(Strings.LevelNormal);
-        for (int i = 1; i <= Settings.StageCount; i++) _previewLevel.Items.Add(Strings.Warning(i));
-        _previewLevel.Items.Add(Strings.LevelOvertime);
+        _previewLevel.Items.AddRange(SettingsSchema.LevelNames());
         _previewLevel.SelectedIndex = 0;
         _previewLevel.SelectedIndexChanged += delegate { _sinceLevel.Restart(); _preview.Invalidate(); };
         levelRow.Controls.Add(_previewLevel);
@@ -80,11 +95,23 @@ public class SettingsForm : Form
         TabControl tabs = new TabControl();
         tabs.Dock = DockStyle.Fill;
         tabs.RightToLeftLayout = Strings.Persian;
-        tabs.TabPages.Add(AppearancePage());
-        tabs.TabPages.Add(StagesPage());
-        tabs.TabPages.Add(HotKeysPage());
+        foreach (SettingsPage page in SettingsSchema.Pages()) tabs.TabPages.Add(BuildPage(page));
+        tabs.TabPages.Add(WebTab());
         layout.Controls.Add(tabs, 0, 0);
-        layout.Controls.Add(side, 1, 0);
+        Panel right = new Panel(); // the preview, or the address and QR code on the browser tab
+        right.Dock = DockStyle.Fill;
+        right.Margin = side.Margin;
+        side.Margin = Padding.Empty;
+        TableLayoutPanel webSide = WebSide();
+        right.Controls.Add(side);
+        right.Controls.Add(webSide);
+        tabs.SelectedIndexChanged += delegate
+        {
+            bool web = tabs.SelectedIndex == tabs.TabCount - 1;
+            side.Visible = !web;
+            webSide.Visible = web;
+        };
+        layout.Controls.Add(right, 1, 0);
 
         FlowLayoutPanel buttons = new FlowLayoutPanel();
         buttons.Dock = DockStyle.Fill;
@@ -119,6 +146,7 @@ public class SettingsForm : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _animation.Stop();
+        _webCheck.Stop();
         base.OnFormClosed(e);
     }
 
@@ -144,16 +172,11 @@ public class SettingsForm : Form
 
     private void Apply()
     {
-        // Two actions on one key would leave one of them dead.
-        HashSet<string> keys = new HashSet<string>();
-        foreach (string action in Settings.HotKeyActions)
+        string duplicate = _settings.DuplicateHotKey();
+        if (duplicate != null)
         {
-            string key = Settings.FormatHotKey(_settings.HotKey(action));
-            if (key.Length > 0 && !keys.Add(key))
-            {
-                Warn(Strings.DuplicateHotKey + key);
-                return;
-            }
+            Warn(Strings.DuplicateHotKey + duplicate);
+            return;
         }
         try { _settings.Save(); }
         catch (Exception ex)
@@ -173,29 +196,7 @@ public class SettingsForm : Form
 
     private void DrawPreview(Graphics g)
     {
-        // The top right corner of a slide three times the preview's height, so the box is big enough to judge.
-        Rectangle area = _preview.ClientRectangle;
-        int height = area.Height * 3;
-        int width = height * 16 / 9;
-        Rectangle slide = new Rectangle(area.Right - width, area.Top, width, height);
-        using (Brush back = new System.Drawing.Drawing2D.LinearGradientBrush(slide, Color.FromArgb(240, 244, 250), Color.FromArgb(200, 212, 230), 90f))
-            g.FillRectangle(back, area);
-        using (Brush line = new SolidBrush(Color.FromArgb(150, 160, 180)))
-        {
-            g.FillRectangle(line, area.Left + area.Width / 12, area.Top + area.Height * 2 / 5, area.Width * 5 / 10, area.Height / 9);
-            g.FillRectangle(line, area.Left + area.Width / 12, area.Top + area.Height * 2 / 3, area.Width * 4 / 10, area.Height / 14);
-        }
-        g.DrawRectangle(SystemPens.ControlDark, area.Left, area.Top, area.Width - 1, area.Height - 1);
-
-        int level = _previewLevel.SelectedIndex < 0 ? 0 : _previewLevel.SelectedIndex;
-        Stage stage = _settings.GetStage(level);
-        long inLevel = _sinceLevel.ElapsedMilliseconds;
-        long remaining = level == 0 ? 754000 : level == TimerView.Overtime ? -inLevel - 1000 : Math.Max(1000, stage.ThresholdMs(600000) - inLevel);
-        float alpha = level == 0 ? 1f : TimerView.PulseAlpha(stage, inLevel);
-        Rectangle box = TimerView.Place(slide, _settings, 0);
-        g.SetClip(area);
-        TimerView.Draw(g, box, _settings, stage, TimerView.FormatTime(remaining, _settings.Format), _settings.Opacity * alpha);
-        g.ResetClip();
+        TimerView.DrawPreview(g, _preview.ClientRectangle, _settings, Math.Max(0, _previewLevel.SelectedIndex), _sinceLevel.ElapsedMilliseconds);
     }
 
     // ----- Pages and fields -----
@@ -326,80 +327,216 @@ public class SettingsForm : Form
         AddRow(table, label, box);
     }
 
-    private TabPage AppearancePage()
+    private TabPage BuildPage(SettingsPage spec)
     {
         TableLayoutPanel t;
-        TabPage page = Page(Strings.TabAppearance, out t);
-        AddHeading(t, Strings.HeadingBox);
-        AddNumber(t, Strings.BoxSize, "size", 2, 40, 1);
-        AddNumber(t, Strings.BoxRatio, "ratio", 1, 6, 1);
-        AddNumber(t, Strings.MarginX, "margin_x", 0, 500, 0);
-        AddNumber(t, Strings.MarginY, "margin_y", 0, 500, 0);
-        AddNumber(t, Strings.Radius, "radius", 0, 50, 0);
-        AddNumber(t, Strings.BorderWidth, "border", 0, 20, 0);
-        AddColor(t, Strings.BorderColor, "border_color");
-        AddNumber(t, Strings.OpacityLabel, "opacity", 20, 100, 0);
-        AddHeading(t, Strings.HeadingText);
-        AddFont(t, Strings.FontLabel, "font");
-        AddCheck(t, Strings.Bold, "bold");
-        AddNumber(t, Strings.TextSize, "text", 20, 95, 0);
-        AddChoice(t, Strings.FormatLabel, "format", new[] { "mmss", "hmmss", "m" }, Strings.Formats);
-        AddHeading(t, Strings.HeadingScreen);
-        List<string> values = new List<string> { "auto", "primary" };
-        List<string> texts = new List<string> { Strings.MonitorAuto, Strings.MonitorPrimary };
-        // Numbered as Windows numbers the presentation computer's monitors, which this computer cannot see.
-        for (int i = 1; i <= 3; i++)
+        TabPage page = Page(spec.Title, out t);
+        foreach (Field field in spec.Fields)
         {
-            values.Add(i.ToString());
-            texts.Add(Strings.MonitorNumber(i));
+            switch (field.Kind)
+            {
+                case "heading": AddHeading(t, field.Label); break;
+                case "help": AddHelp(t, field.Label); break;
+                case "number": AddNumber(t, field.Label, field.Key, field.Min, field.Max, field.Decimals); break;
+                case "choice": AddChoice(t, field.Label, field.Key, field.Values, field.Texts); break;
+                case "check": AddCheck(t, field.Label, field.Key); break;
+                case "color": AddColor(t, field.Label, field.Key); break;
+                case "font": AddFont(t, field.Label, field.Key); break;
+                case "hotkey": AddHotKey(t, field.Label, field.Key); break;
+            }
         }
-        AddChoice(t, Strings.MonitorLabel, "monitor", values.ToArray(), texts.ToArray());
-        AddHeading(t, Strings.LevelNormal);
-        AddColor(t, Strings.TextColor, "normal_fg");
-        AddColor(t, Strings.BackColorLabel, "normal_bg");
         return page;
     }
 
-    private void AddPulse(TableLayoutPanel t, string name)
+    private static void AddHelp(TableLayoutPanel table, string text)
     {
-        AddColor(t, Strings.TextColor, name + "_fg");
-        AddColor(t, Strings.BackColorLabel, name + "_bg");
-        AddChoice(t, Strings.PulseLabel, name + "_pulse", new[] { "none", "blink", "fade" }, Strings.Pulses);
-        AddNumber(t, Strings.PulseSpeed, name + "_speed", 0.2f, 3f, 1);
-        AddNumber(t, Strings.PulseFor, name + "_for", 0, 3600, 0);
-    }
-
-    private TabPage StagesPage()
-    {
-        TableLayoutPanel t;
-        TabPage page = Page(Strings.TabStages, out t);
-        for (int i = 1; i <= Settings.StageCount; i++)
-        {
-            string name = "stage" + i;
-            AddHeading(t, Strings.Warning(i));
-            AddCheck(t, Strings.StageOn, name + "_on");
-            AddNumber(t, Strings.StageAt, name + "_at", 0.1f, 180, 1);
-            AddChoice(t, Strings.StageUnit, name + "_unit", new[] { "min", "percent" }, Strings.Units);
-            AddPulse(t, name);
-        }
-        AddHeading(t, Strings.LevelOvertime);
-        AddPulse(t, "overtime");
-        return page;
-    }
-
-    private TabPage HotKeysPage()
-    {
-        TableLayoutPanel t;
-        TabPage page = Page(Strings.TabHotKeys, out t);
         Label help = new Label();
-        help.Text = Strings.HotKeyHelp;
+        help.Text = text;
         help.AutoSize = true;
         help.MaximumSize = new Size(480, 0);
         help.Margin = new Padding(3, 6, 3, 10);
-        t.Controls.Add(help);
-        t.SetColumnSpan(help, 2);
-        for (int i = 0; i < Settings.HotKeyActions.Length; i++)
-            AddHotKey(t, Strings.HotKeyNames[i], "key_" + Settings.HotKeyActions[i]);
+        table.Controls.Add(help);
+        table.SetColumnSpan(help, 2);
+    }
+
+    // ----- Browser control -----
+
+    private TabPage WebTab()
+    {
+        TableLayoutPanel t;
+        TabPage page = Page(Strings.TabWeb, out t);
+        AddHelp(t, Strings.WebHelp);
+
+        CheckBox on = new CheckBox();
+        on.AutoSize = true;
+        _loaders.Add(delegate { on.Checked = _settings.Flag("web"); });
+        on.CheckedChanged += delegate
+        {
+            if (_loading) return;
+            _settings.Set("web", on.Checked);
+            if (on.Checked && _settings.Get("web_key").Length == 0) _settings.Set("web_key", Settings.NewWebKey());
+            ShowWebKey();
+        };
+        AddRow(t, Strings.WebOn, on);
+        AddNumber(t, Strings.WebPortLabel, "web_port", 1024, 65535, 0);
+
+        TableLayoutPanel keyRow = new TableLayoutPanel();
+        keyRow.ColumnCount = 2;
+        keyRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        keyRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        keyRow.Height = 38;
+        _webKey.ReadOnly = true;
+        _webKey.RightToLeft = RightToLeft.No;
+        _webKey.AccessibleName = Strings.WebKeyLabel;
+        _webKey.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        _loaders.Add(ShowWebKey);
+        Button newKey = new Button();
+        newKey.Text = Strings.WebNewKey;
+        newKey.AutoSize = true;
+        newKey.Click += delegate { _settings.Set("web_key", Settings.NewWebKey()); ShowWebKey(); };
+        keyRow.Controls.Add(_webKey);
+        keyRow.Controls.Add(newKey);
+        AddRow(t, Strings.WebKeyLabel, keyRow);
+
+        _webState.AutoSize = true;
+        _webState.MaximumSize = new Size(480, 0);
+        _webState.Margin = new Padding(3, 14, 3, 4);
+        _webState.Font = new Font(Font, FontStyle.Bold);
+        t.Controls.Add(_webState);
+        t.SetColumnSpan(_webState, 2);
+
+        _firewall.FlowDirection = FlowDirection.TopDown;
+        _firewall.WrapContents = false;
+        _firewall.AutoSize = true;
+        _firewall.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        _firewall.Margin = new Padding(3, 12, 3, 4);
+        _firewall.Padding = new Padding(10);
+        _firewall.ForeColor = Color.Black;
+        _firewallText.AutoSize = true;
+        _firewallText.MaximumSize = new Size(460, 0);
+        _firewallText.Margin = new Padding(3);
+        _firewall.Controls.Add(_firewallText);
+        _firewallAllow.Text = Strings.FirewallAllow;
+        _firewallAllow.AutoSize = true;
+        _firewallAllow.MinimumSize = new Size(110, 38);
+        _firewallAllow.Margin = new Padding(3, 8, 3, 3);
+        _firewallAllow.BackColor = SystemColors.Control;
+        _firewallAllow.UseVisualStyleBackColor = true;
+        _firewallAllow.Font = new Font(Font, FontStyle.Bold);
+        _firewallAllow.Click += delegate { _send("firewall"); };
+        _firewall.Controls.Add(_firewallAllow);
+        t.Controls.Add(_firewall);
+        t.SetColumnSpan(_firewall, 2);
+
+        _webCheck.Interval = 1000;
+        _webCheck.Tick += delegate { CheckWeb(); };
+        _webCheck.Start();
+        ShowWeb(null);
         return page;
+    }
+
+    private TableLayoutPanel WebSide()
+    {
+        TableLayoutPanel panel = new TableLayoutPanel();
+        panel.Dock = DockStyle.Fill;
+        panel.Visible = false;
+        panel.ColumnCount = 1;
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 300));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _webTitle.Text = Strings.WebAddress;
+        _webTitle.AutoSize = true;
+        _webTitle.Margin = new Padding(3, 3, 3, 6);
+        panel.Controls.Add(_webTitle, 0, 0);
+        _webQr.Dock = DockStyle.Fill;
+        _webQr.AccessibleName = Strings.WebAddress;
+        _webQr.Paint += delegate(object sender, PaintEventArgs e) { DrawQr(e.Graphics); };
+        panel.Controls.Add(_webQr, 0, 1);
+        _webUrls.DropDownStyle = ComboBoxStyle.DropDownList;
+        _webUrls.RightToLeft = RightToLeft.No;
+        _webUrls.AccessibleName = Strings.WebAddress;
+        _webUrls.Font = new Font("Segoe UI", 9f);
+        _webUrls.DropDownWidth = 420;
+        _webUrls.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        _webUrls.SelectedIndexChanged += delegate { _webQr.Invalidate(); };
+        panel.Controls.Add(_webUrls, 0, 2);
+        _webCopy.Text = Strings.WebCopy;
+        _webCopy.AutoSize = true;
+        _webCopy.MinimumSize = new Size(110, 34);
+        _webCopy.Click += delegate { if (_webUrls.SelectedItem != null) Clipboard.SetText((string)_webUrls.SelectedItem); };
+        panel.Controls.Add(_webCopy, 0, 3);
+        return panel;
+    }
+
+    private void ShowWebKey() { _webKey.Text = _settings.Get("web_key"); ShowWeb(_webReport); }
+
+    // Reads what the timer reports in web.txt, off the UI thread: the network folder may hang.
+    private void CheckWeb()
+    {
+        if (_webReading) return;
+        _webReading = true;
+        System.Threading.ThreadPool.QueueUserWorkItem(delegate
+        {
+            string report = null;
+            try { report = File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "remote", "web.txt")); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            try { BeginInvoke(new Action(delegate { _webReading = false; _webReport = report; ShowWeb(report); })); }
+            catch (InvalidOperationException) { } // the dialog was closed
+        });
+    }
+
+    private void ShowWeb(string report)
+    {
+        string[] parts = (report ?? "").Split('|');
+        string wanted = _settings.WebOn ? _settings.WebPort + "|" + _settings.Get("web_key") : "";
+        string live = parts[0] == "on" && parts.Length == 5 ? parts[1] + "|" + parts[2] : "";
+        List<string> urls = new List<string>();
+        string state;
+        if (parts[0] == "error" && parts.Length >= 3 && _settings.WebOn && parts[1] == _settings.WebPort.ToString()) state = Strings.WebFailed(_settings.WebPort) + parts[2];
+        else if (wanted != live && report != null) state = Strings.WebPressApply;
+        else if (wanted.Length == 0) state = Strings.WebOff;
+        else if (report == null) state = Strings.WebWaiting;
+        else
+        {
+            foreach (string address in parts[3].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) urls.Add("http://" + address + ":" + parts[1] + "/?k=" + parts[2]);
+            state = urls.Count == 0 ? Strings.WebNoNetwork : "";
+        }
+        ShowFirewall(urls.Count > 0 ? parts[4] : "");
+        _webState.Text = state;
+        _webState.Visible = state.Length > 0;
+        _webTitle.Visible = _webUrls.Visible = _webQr.Visible = _webCopy.Visible = urls.Count > 0;
+        if (string.Join("\n", urls.ToArray()) == _webShown) return;
+        _webShown = string.Join("\n", urls.ToArray());
+        _webUrls.Items.Clear();
+        _webUrls.Items.AddRange(urls.ToArray());
+        if (urls.Count > 0) _webUrls.SelectedIndex = 0;
+        _webQr.Invalidate();
+    }
+
+    private void ShowFirewall(string state)
+    {
+        bool blocked = state == "blocked", asking = state == "asking";
+        _firewall.Visible = blocked || asking || state == "allowed";
+        _firewallAllow.Visible = blocked;
+        _firewallText.Font = blocked || asking ? _webState.Font : Font;
+        _firewallText.Text = blocked ? Strings.FirewallBlocked : asking ? Strings.FirewallAsking : Strings.FirewallAllowed;
+        _firewall.BackColor = blocked ? Color.FromArgb(255, 205, 200) : asking ? Color.FromArgb(255, 236, 170) : Color.FromArgb(214, 240, 214);
+    }
+
+    private void DrawQr(Graphics g)
+    {
+        g.Clear(Color.White);
+        string url = _webUrls.SelectedItem as string;
+        bool[,] modules = url == null ? null : QrCode.Encode(url);
+        if (modules == null) return;
+        int size = modules.GetLength(0);
+        int scale = Math.Min(_webQr.Width, _webQr.Height) / (size + 8); // 4 light modules around it, as scanners expect
+        int offset = (_webQr.Width - size * scale) / 2;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+                if (modules[y, x]) g.FillRectangle(Brushes.Black, offset + x * scale, offset + y * scale, scale, scale);
     }
 }

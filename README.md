@@ -21,6 +21,8 @@
 
 <p align="center"><img src="docs/control.png" width="300" alt="پنجره‌ی کنترل"> <img src="docs/settings.png" width="560" alt="تنظیمات پیشرفته"></p>
 
+<p align="center"><img src="docs/web.png" width="300" alt="صفحه‌ی کنترل در مرورگر گوشی"><br>کنترل از مرورگر گوشی</p>
+
 ## داستان این برنامه
 
 این برنامه برای **بیست‌ونهمین همایش ملی و دهمین همایش بین‌المللی بهداشت محیط** ساخته شد که ۲۴ تا ۲۶ آذر ۱۴۰۵ در بوشهر برگزار شد.
@@ -44,6 +46,7 @@
 - پیدا کردن خودکار نمایشگری که اسلایدشو روی آن است (مثلاً پروژکتور)
 - انتخاب هر کدام از چهار گوشه، و مخفی کردن تایمر
 - کنترل از سیستم دیگر در شبکه‌ی محلی، فقط با اشتراک‌گذاری فایل خود ویندوز (پروتکل SMB)؛ بدون نصب سرور، باز کردن پورت جدید یا اینترنت ([جزئیات](#ارتباط-تحت-شبکه))
+- کنترل از مرورگر گوشی، تبلت یا هر سیستم دیگر در همان شبکه، بدون نصب برنامه ([جزئیات](#کنترل-با-مرورگر))؛ در حالت پیش‌فرض خاموش است
 - کلیدهای میانبر روی سیستم ارائه‌دهنده، به‌عنوان پشتیبان
 - یک فایل اجرایی، بدون نیاز به نصب
 - کرنومتر (شمارش رو به بالا)
@@ -125,7 +128,22 @@
 
 ### امنیت
 
-هر کسی که اجازه‌ی نوشتن در این پوشه را داشته باشد می‌تواند تایمر را کنترل کند. پوشه را فقط با کاربرِ سیستم کنترل‌کننده به اشتراک بگذارید و بعد از مراسم، اشتراک را بردارید. ارتباط از طریق همان سازوکار امن اشتراک‌گذاری فایل ویندوز است و برنامه هیچ پورتی باز نمی‌کند.
+هر کسی که اجازه‌ی نوشتن در این پوشه را داشته باشد می‌تواند تایمر را کنترل کند. پوشه را فقط با کاربرِ سیستم کنترل‌کننده به اشتراک بگذارید و بعد از مراسم، اشتراک را بردارید. ارتباط از طریق همان سازوکار امن اشتراک‌گذاری فایل ویندوز است و برنامه هیچ پورتی باز نمی‌کند، مگر اینکه [کنترل با مرورگر](#کنترل-با-مرورگر) را روشن کنید.
+
+## کنترل با مرورگر
+
+به‌جای پنجره‌ی کنترل یا هم‌زمان با آن، می‌توانید تایمر را از مرورگر گوشی کنترل کنید. برای این روش، پوشه‌ی اشتراکی لازم نیست.
+
+1. در پنجره‌ی کنترل، **تنظیمات پیشرفته** و زبانه‌ی **کنترل با مرورگر** را باز کنید (پنجره‌ی کنترل را می‌توانید روی خود سیستم ارائه‌دهنده هم اجرا کنید).
+2. **فعال** را بزنید، در صورت نیاز پورت را عوض کنید (پیش‌فرض 8080) و **اعمال** را بزنید.
+3. اگر کادر قرمز **فایروال ویندوز** را دیدید، **اجازه در فایروال ویندوز** را بزنید. پیامی روی **سیستم ارائه‌دهنده** باز می‌شود؛ همان‌جا **OK** و بعد در پیام ویندوز **Yes** را بزنید. ویندوز تأیید مدیر سیستم را از راه دور قبول نمی‌کند، پس یک نفر باید پشت سیستم ارائه‌دهنده باشد. تا این کار انجام نشود، آدرس روی گوشی باز نمی‌شود. یک بار برای هر سیستم کافی است؛ قبل از مراسم انجامش دهید. این اجازه فقط برای همین برنامه است، در شبکه‌های Private و اگر شبکه‌ی فعلی Public باشد، در شبکه‌های Public هم.
+4. QR code را با دوربین گوشی اسکن کنید یا آدرس را در مرورگر باز کنید. گوشی باید به همان شبکه وصل باشد. اگر چند آدرس در فهرست هست و اولی باز نشد، بعدی را امتحان کنید.
+
+صفحه‌ی مرورگر همه‌ی دکمه‌های پنجره‌ی کنترل و تنظیمات پیشرفته (ظاهر، هشدارها و کلیدهای میانبر، با پیش‌نمایش) را دارد. زبان و خود کنترل با مرورگر فقط از پنجره‌ی کنترل عوض می‌شوند.
+
+**امنیت:** آدرس یک کد تصادفی دارد و بدون آن هیچ درخواستی پذیرفته نمی‌شود. هر کسی که آدرس را داشته باشد می‌تواند تایمر را کنترل کند؛ با **کد جدید** و **اعمال**، آدرس‌های قبلی از کار می‌افتند. ارتباط رمزنگاری نشده است (HTTP)، پس آن را فقط در شبکه‌ای که به آن اعتماد دارید روشن کنید، نه در وای‌فای عمومی، و پورت را روی اینترنت باز نکنید.
+
+**اگر باز نشد:** بعضی شبکه‌های وای‌فای (مثلاً وای‌فای مهمان) ارتباط دستگاه‌ها با هم را می‌بندند. برنامه فقط فایروال خود ویندوز را بررسی می‌کند. بعضی آنتی‌ویروس‌ها فایروال جداگانه دارند و فایروال ویندوز را خاموش می‌کنند؛ در این حالت کادر سبز است، ولی ممکن است آنتی‌ویروس جلوی اتصال را بگیرد. `SlideTimer.exe` یا پورت را در تنظیمات همان آنتی‌ویروس روی سیستم ارائه‌دهنده مجاز کنید. اگر پورت را برنامه‌ی دیگری گرفته باشد، زبانه‌ی تنظیمات این را می‌نویسد.
 
 ## هشدار ویندوز و امضای دیجیتال
 
@@ -180,6 +198,8 @@ A silent, minimal countdown timer that stays on top of a PowerPoint slide show a
 
 <p align="center"><img src="docs/control-en.png" width="300" alt="The control window"> <img src="docs/settings-en.png" width="560" alt="Advanced settings"></p>
 
+<p align="center"><img src="docs/web-en.png" width="300" alt="The control page in a phone browser"><br>Control from a phone's browser</p>
+
 ## The story
 
 This program was made for the **29th National and 10th International Conference on Environmental Health**, held in Bushehr, Iran, on 15–17 December 2026 (24–26 Azar 1405).
@@ -203,6 +223,7 @@ It was used throughout the conference and worked without problems.
 - Follows the monitor the slide show is on (for example the projector)
 - Any of the four corners; can be hidden
 - Remote control over the local network through Windows file sharing (SMB) alone: no server to install, no new port to open, no internet ([details](#network-connection))
+- Control from the browser of a phone, tablet or any computer on the same network, with nothing to install ([details](#browser-control)); off by default
 - Keyboard shortcuts on the presentation computer as a backup
 - A single executable, nothing to install
 - Stopwatch (counts up)
@@ -284,7 +305,22 @@ A command usually shows on the timer in under a second.
 
 ### Security
 
-Anyone with write access to this folder can control the timer. Share it only with the control computer's user and remove the share after the event. Everything goes through Windows' own file sharing; the program opens no port of its own.
+Anyone with write access to this folder can control the timer. Share it only with the control computer's user and remove the share after the event. Everything goes through Windows' own file sharing; the program opens no port of its own unless you turn on [browser control](#browser-control).
+
+## Browser control
+
+Instead of the control window, or along with it, you can control the timer from a phone's browser. This way needs no shared folder.
+
+1. In the control window, open **Advanced settings** and the **Browser control** tab (the control window can also run on the presentation computer itself).
+2. Tick **On**, change the port if needed (8080 by default) and press **Apply**.
+3. If you see the red **Windows Firewall** box, press **Allow in Windows Firewall**. A message opens on the **presentation computer**: press **OK** there, then **Yes** in Windows' own question. Windows does not accept the administrator's approval remotely, so someone must be at the presentation computer. Until then the address does not open on a phone. Once per computer is enough; do it before the event. The permission is for this program only, on private networks, and on public ones too if the current network is public.
+4. Scan the QR code with the phone's camera, or open the address in a browser. The phone must be on the same network. If there are several addresses and the first does not open, try the next.
+
+The page has every button of the control window and the advanced settings (appearance, warnings and hotkeys, with a preview). The language and browser control itself can only be changed from the control window.
+
+**Security:** the address contains a random key, and nothing is accepted without it. Anyone who has the address can control the timer; **New key** and **Apply** make old addresses stop working. The connection is not encrypted (HTTP), so turn it on only on a network you trust, not on public Wi-Fi, and do not open the port to the internet.
+
+**If it does not open:** some Wi-Fi networks, such as guest Wi-Fi, block devices from reaching each other. The program checks only Windows' own firewall. Some antivirus programs have their own firewall and turn Windows Firewall off; the box is then green, but the antivirus may still block the connection. Allow `SlideTimer.exe` or the port in that antivirus' settings on the presentation computer. If another program has taken the port, the settings tab says so.
 
 ## Windows warning and code signing
 

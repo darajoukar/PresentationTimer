@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{title}}</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --page: #f0f0f0; --card: #fdfdfd; --text: #111; --line: #c8c8c8; --on: #cce4f7; --on-line: #005499; --bad: #b22222; --accent: #005499; }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #1c1c1c; --card: #2b2b2b; --text: #f0f0f0; --line: #4a4a4a; --on: #0f3c5c; --on-line: #60b0f0; --bad: #c83c3c; --accent: #60b0f0; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text); font: 17px/1.5 "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+main { max-width: 560px; margin: 0 auto; padding: 10px; }
+nav { display: flex; gap: 8px; margin-bottom: 10px; }
+button, input, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 48px; padding: 6px 10px; min-width: 0; }
+button { cursor: pointer; padding: 6px 4px; font-size: 16px; }
+button:active { filter: brightness(.92); }
+button:disabled, input:disabled { opacity: .4; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+button[aria-pressed="true"], nav button[aria-selected="true"] { background: var(--on); border-color: var(--on-line); }
+nav button { flex: 1; }
+#time { direction: ltr; background: #000; color: #fff; font-size: 22vw; font-size: min(22vw, 120px); line-height: 1.25; text-align: center; border-radius: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+#state { text-align: center; margin: 6px 0; padding: 6px; border-radius: 8px; min-height: 40px; }
+#state.bad { background: var(--bad); color: #fff; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; }
+.s3 { grid-column: span 3; } .s4 { grid-column: span 4; } .s6 { grid-column: span 6; } .s8 { grid-column: span 8; }
+#run { font-size: 1.35em; font-weight: 700; min-height: 72px; }
+#reset { min-height: 72px; }
+#minutes { text-align: center; direction: ltr; }
+#corners { grid-column: span 6; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; direction: ltr; }
+#corners button { direction: {{dir}}; }
+#side { grid-column: span 6; display: grid; gap: 8px; }
+#preview { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line); aspect-ratio: 24 / 11; background: #dce4f0; }
+.bar { position: sticky; top: 0; z-index: 1; background: var(--page); padding-bottom: 8px; }
+.row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.row > * { flex: 1; }
+h2 { font-size: 1em; margin: 18px 0 4px; }
+.field { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; align-items: center; padding: 5px 0; }
+.field input, .field select { width: 100%; }
+.field input[type=checkbox] { width: 26px; height: 26px; min-height: 0; justify-self: start; }
+.field input[type=color] { padding: 4px; height: 48px; }
+.field input.ltr { direction: ltr; text-align: center; }
+p.help { margin: 8px 0; opacity: .8; }
+#message { text-align: center; min-height: 28px; white-space: pre-line; }
+#message.bad { color: var(--bad); font-weight: 600; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+<nav role="tablist">
+  <button id="tabControl" role="tab" aria-selected="true" aria-controls="viewControl"></button>
+  <button id="tabSettings" role="tab" aria-selected="false" aria-controls="viewSettings"></button>
+</nav>
+
+<section id="viewControl" role="tabpanel" aria-labelledby="tabControl">
+  <div id="time">--:--</div>
+  <div id="state" role="status"></div>
+  <div class="grid">
+    <button class="s3" data-cmd="5" data-lock data-text="min5"></button>
+    <button class="s3" data-cmd="10" data-lock data-text="min10"></button>
+    <button class="s3" data-cmd="15" data-lock data-text="min15"></button>
+    <button class="s3" data-cmd="up" data-lock data-text="stopwatch"></button>
+    <button class="s8" id="custom" data-lock data-text="custom"></button>
+    <input class="s4" id="minutes" data-lock inputmode="numeric" autocomplete="off" maxlength="3" value="20">
+    <button class="s8" id="run"></button>
+    <button class="s4" id="reset" data-cmd="reset" data-lock data-text="reset"></button>
+    <div id="corners">
+      <button data-cmd="corner1" data-text="corner1"></button>
+      <button data-cmd="corner0" data-text="corner0"></button>
+      <button data-cmd="corner2" data-text="corner2"></button>
+      <button data-cmd="corner3" data-text="corner3"></button>
+    </div>
+    <div id="side">
+      <button id="show"></button>
+      <button id="quit" data-text="quit"></button>
+    </div>
+  </div>
+</section>
+
+<section id="viewSettings" role="tabpanel" aria-labelledby="tabSettings" hidden>
+  <div class="bar">
+    <img id="preview" alt="">
+    <div class="row">
+      <select id="level"></select>
+      <button id="defaults" data-text="defaults"></button>
+      <button id="apply" data-text="apply"></button>
+    </div>
+    <div id="message" role="status"></div>
+  </div>
+  <div class="row" id="pages"></div>
+  <div id="fields"></div>
+</section>
+</main>
+
+<script>
+'use strict';
+const T = {{strings}};
+const KEY = new URLSearchParams(location.search).get('k') || '';
+const $ = id => document.getElementById(id);
+const url = path => path + (path.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(KEY);
+
+async function call(path, body) {
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 3000);
+  try {
+    return await fetch(url(path), { method: body === undefined ? 'GET' : 'POST', body, signal: stop.signal, cache: 'no-store' });
+  } finally { clearTimeout(timer); }
+}
+
+document.querySelectorAll('[data-text]').forEach(e => e.textContent = T[e.dataset.text]);
+$('tabControl').textContent = T.control;
+$('tabSettings').textContent = T.settings;
+$('minutes').setAttribute('aria-label', T.customMinutes);
+$('level').setAttribute('aria-label', T.preview);
+$('preview').alt = T.preview;
+
+// ----- Control -----
+
+let status = null, lastAlive = 0, sendFailedUntil = 0;
+
+function render() {
+  const alive = status && Date.now() - lastAlive < 3000;
+  const running = alive && status.state === 'running';
+  const time = $('time');
+  time.textContent = alive ? status.time : '--:--';
+  time.style.background = alive ? status.bg : '#000';
+  time.style.color = alive ? status.fg : '#fff';
+  const failed = Date.now() < sendFailedUntil;
+  $('state').className = !alive || failed ? 'bad' : '';
+  $('state').textContent = failed ? T.sendFailed : !alive ? T.disconnected : status.level === 4 && running ? T.overtime : T[status.state];
+  document.querySelectorAll('#viewControl button, #minutes').forEach(e => e.disabled = !alive || (running && 'lock' in e.dataset));
+  $('run').textContent = running ? T.pause : alive && status.state === 'paused' ? T.resume : T.start;
+  $('show').textContent = alive && !status.visible ? T.show : T.hide;
+  const mode = !alive ? '' : status.mode === 'up' ? 'up' : String(status.minutes);
+  document.querySelectorAll('[data-cmd]').forEach(e => {
+    const c = e.dataset.cmd;
+    if (c === 'reset') return;
+    e.setAttribute('aria-pressed', alive && (c === mode || c === 'corner' + status.corner));
+  });
+  $('custom').setAttribute('aria-pressed', alive && mode !== 'up' && !['5', '10', '15'].includes(mode));
+}
+
+async function poll() {
+  try {
+    const reply = await call('/status');
+    if (reply.ok) { status = await reply.json(); lastAlive = Date.now(); }
+  } catch (e) { /* shown as disconnected after 3 s */ }
+  render();
+  setTimeout(poll, 400);
+}
+
+async function send(command) {
+  try {
+    const reply = await call('/cmd', command);
+    if (!reply.ok) throw new Error(reply.status);
+    sendFailedUntil = 0;
+  } catch (e) { sendFailedUntil = Date.now() + 3000; }
+  render();
+}
+
+// Persian and Arabic digits are welcome in the minutes box.
+const digits = text => text.replace(/[\u06F0-\u06F9\u0660-\u0669]/g, d => d.charCodeAt(0) & 15).replace(/\D/g, '');
+function sendCustom() {
+  const minutes = Math.min(180, Math.max(1, parseInt(digits($('minutes').value), 10) || 20));
+  $('minutes').value = minutes;
+  send(String(minutes));
+}
+
+document.querySelectorAll('[data-cmd]').forEach(e => e.onclick = () => send(e.dataset.cmd));
+$('custom').onclick = sendCustom;
+$('minutes').oninput = () => $('minutes').value = digits($('minutes').value);
+$('minutes').onkeydown = e => { if (e.key === 'Enter') sendCustom(); };
+$('run').onclick = () => send(status && status.state === 'running' ? 'pause' : 'start');
+$('show').onclick = () => send(status && status.visible ? 'hide' : 'show');
+$('quit').onclick = () => { if (confirm(T.quitConfirm)) send('quit'); };
+
+// ----- Advanced settings -----
+
+let data = null, values = {}, page = 0, previewTimer = 0, previewUrl = '';
+
+function message(text, bad) { $('message').textContent = text; $('message').className = bad ? 'bad' : ''; }
+const body = () => Object.keys(values).map(k => k + '=' + values[k]).join('\n');
+
+function changed() {
+  message('');
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(preview, 200);
+}
+
+async function preview() {
+  try {
+    const reply = await call('/preview?level=' + $('level').selectedIndex, body());
+    if (!reply.ok) return;
+    const next = URL.createObjectURL(await reply.blob());
+    $('preview').src = next;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = next;
+  } catch (e) { /* the next change tries again */ }
+}
+
+function input(field) {
+  const e = document.createElement(field.kind === 'choice' || field.kind === 'font' ? 'select' : 'input');
+  const set = v => { values[field.key] = v; changed(); };
+  const value = values[field.key];
+  if (field.kind === 'number') {
+    e.type = 'number'; e.min = field.min; e.max = field.max; e.step = field.decimals ? '0.1' : '1'; e.value = value; e.className = 'ltr';
+    e.onchange = () => {
+      const n = Math.min(field.max, Math.max(field.min, parseFloat(e.value) || field.min));
+      e.value = field.decimals ? Math.round(n * 10) / 10 : Math.round(n);
+      set(String(e.value));
+    };
+  } else if (field.kind === 'check') {
+    e.type = 'checkbox'; e.checked = value === '1';
+    e.onchange = () => set(e.checked ? '1' : '0');
+  } else if (field.kind === 'color') {
+    e.type = 'color'; e.value = value.toLowerCase();
+    e.oninput = () => set(e.value.toUpperCase());
+  } else if (field.kind === 'choice' || field.kind === 'font') {
+    const options = field.kind === 'font' ? data.fonts : field.values;
+    options.forEach((v, i) => e.add(new Option(field.kind === 'font' ? v : field.texts[i], v, false, v === value)));
+    if (field.kind === 'font' && !options.includes(value)) e.value = 'Segoe UI';
+    e.onchange = () => set(e.value);
+  } else {
+    e.type = 'text'; e.className = 'ltr'; e.value = value; e.autocapitalize = 'off'; e.autocomplete = 'off'; e.spellcheck = false;
+    e.title = T.hotkeyHint; e.placeholder = '—';
+    // With a real keyboard, press the keys; on a phone, type them.
+    e.onkeydown = ev => {
+      if (!ev.ctrlKey && !ev.altKey) return;
+      const name = ev.code.replace(/^(Key|Digit|Arrow|Numpad(?=\D))/, '');
+      if (/^(Control|Alt|Shift|Meta|OS)/.test(name) || !name) return;
+      ev.preventDefault();
+      e.value = (ev.ctrlKey ? 'Ctrl+' : '') + (ev.altKey ? 'Alt+' : '') + (ev.shiftKey ? 'Shift+' : '') + name;
+      set(e.value);
+    };
+    e.onchange = () => set(e.value.trim());
+  }
+  return e;
+}
+
+function show(index) {
+  page = index;
+  [...$('pages').children].forEach((b, i) => b.setAttribute('aria-pressed', i === page));
+  $('fields').replaceChildren(...data.pages[page].fields.map(field => {
+    if (field.kind === 'heading') { const h = document.createElement('h2'); h.textContent = field.label; return h; }
+    if (field.kind === 'help') { const p = document.createElement('p'); p.className = 'help'; p.textContent = T.hotkeyHint; return p; }
+    const label = document.createElement('label');
+    label.className = 'field';
+    const text = document.createElement('span');
+    text.textContent = field.label;
+    label.append(text, input(field));
+    return label;
+  }));
+}
+
+async function loadSettings() {
+  message(T.loading);
+  try {
+    const reply = await call('/settings');
+    if (!reply.ok) throw new Error(await reply.text());
+    data = await reply.json();
+  } catch (e) { message(T.disconnected, true); return; }
+  values = data.values;
+  const level = $('level').selectedIndex;
+  $('level').replaceChildren(...data.levels.map(name => new Option(name)));
+  $('level').selectedIndex = Math.max(0, level);
+  $('pages').replaceChildren(...data.pages.map((p, i) => {
+    const b = document.createElement('button');
+    b.textContent = p.title;
+    b.onclick = () => show(i);
+    return b;
+  }));
+  show(page);
+  message('');
+  preview();
+}
+
+$('level').onchange = preview;
+$('defaults').onclick = () => { if (data) { values = Object.assign({}, data.defaults); show(page); changed(); } };
+$('apply').onclick = async () => {
+  if (!data) return;
+  try {
+    const reply = await call('/settings', body());
+    if (reply.ok) message(T.applied); else message(await reply.text(), true);
+  } catch (e) { message(T.disconnected, true); }
+};
+
+function tab(settings) {
+  $('viewControl').hidden = settings;
+  $('viewSettings').hidden = !settings;
+  $('tabControl').setAttribute('aria-selected', !settings);
+  $('tabSettings').setAttribute('aria-selected', settings);
+  if (settings) loadSettings();
+}
+$('tabControl').onclick = () => tab(false);
+$('tabSettings').onclick = () => tab(true);
+
+render();
+poll();
+</script>
+</body>
+</html>

@@ -30,6 +30,7 @@ public class Settings
         { "overtime_fg", "#FFFFFF" }, { "overtime_bg", "#C80000" }, { "overtime_pulse", "none" }, { "overtime_speed", "1" }, { "overtime_for", "0" },
         { "key_5min", "Ctrl+Alt+1" }, { "key_10min", "Ctrl+Alt+2" }, { "key_15min", "Ctrl+Alt+3" }, { "key_start", "Ctrl+Alt+S" },
         { "key_reset", "Ctrl+Alt+R" }, { "key_corner", "Ctrl+Alt+C" }, { "key_hide", "Ctrl+Alt+H" }, { "key_quit", "Ctrl+Alt+Q" },
+        { "web", "0" }, { "web_port", "8080" }, { "web_key", "" },
     };
 
     private readonly Dictionary<string, string> _values = new Dictionary<string, string>();
@@ -41,6 +42,18 @@ public class Settings
         for (int i = 0; i < DefaultValues.GetLength(0); i++)
             if (DefaultValues[i, 0] == key) return DefaultValues[i, 1];
         return null;
+    }
+
+    // A long random key for the web page's address: about 95 bits, letters and digits only.
+    public static string NewWebKey()
+    {
+        const string letters = "abcdefghijkmnpqrstuvwxyz23456789";
+        byte[] random = new byte[19];
+        using (System.Security.Cryptography.RandomNumberGenerator generator = System.Security.Cryptography.RandomNumberGenerator.Create())
+            generator.GetBytes(random);
+        StringBuilder key = new StringBuilder();
+        foreach (byte b in random) key.Append(letters[b % letters.Length]);
+        return key.ToString();
     }
 
     public static Settings Parse(IEnumerable<string> lines)
@@ -85,12 +98,14 @@ public class Settings
 
     public Settings Copy() { return Parse(ToLines()); }
 
-    // Clears every value except the language, so the defaults apply again.
+    // Clears the look, the warnings and the hotkeys; the language and web access are not part of the look.
     public void ResetToDefaults()
     {
-        string language = Get("language");
+        Dictionary<string, string> kept = new Dictionary<string, string>();
+        foreach (string key in new[] { "language", "web", "web_port", "web_key" })
+            if (_values.ContainsKey(key)) kept[key] = _values[key];
         _values.Clear();
-        if (language != null) _values["language"] = language;
+        foreach (KeyValuePair<string, string> pair in kept) _values[pair.Key] = pair.Value;
     }
 
     public string Get(string key)
@@ -99,7 +114,8 @@ public class Settings
         return _values.TryGetValue(key, out value) && value.Length > 0 ? value : Default(key);
     }
 
-    public void Set(string key, string value) { _values[key] = value; }
+    // A removed hotkey is stored as "none": an empty value would mean the default.
+    public void Set(string key, string value) { _values[key] = value.Length == 0 && key.StartsWith("key_", StringComparison.Ordinal) ? "none" : value; }
     public void Set(string key, float value) { _values[key] = value.ToString("0.##", CultureInfo.InvariantCulture); }
     public void Set(string key, bool value) { _values[key] = value ? "1" : "0"; }
     public void Set(string key, System.Drawing.Color value) { _values[key] = string.Format("#{0:X2}{1:X2}{2:X2}", value.R, value.G, value.B); }
@@ -195,6 +211,21 @@ public class Settings
     }
 
     public Keys HotKey(string action) { return ParseHotKey(Get("key_" + action)); }
+
+    // Two actions on one key would leave one of them dead: returns that key, or null.
+    public string DuplicateHotKey()
+    {
+        HashSet<string> keys = new HashSet<string>();
+        foreach (string action in HotKeyActions)
+        {
+            string key = FormatHotKey(HotKey(action));
+            if (key.Length > 0 && !keys.Add(key)) return key;
+        }
+        return null;
+    }
+
+    public bool WebOn { get { return Flag("web") && Get("web_key").Length >= 16; } }
+    public int WebPort { get { return (int)Number("web_port", 1024, 65535); } }
 }
 
 public class Stage

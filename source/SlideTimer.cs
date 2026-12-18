@@ -1,9 +1,12 @@
-﻿﻿using System;
+﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -24,6 +27,14 @@ public class SlideTimer : Form
     private Settings _settings = Settings.Load();
     private DateTime _settingsTime = Settings.FileTime();
     private string _sentStatus;
+    private WebServer _web;
+    private string _webSetup; // port|key in use, "" while off, null before the first start
+    private string _webError;
+    private volatile bool _networkChanged;
+    private volatile string _firewall = "unknown"; // allowed, blocked, asking or unknown; set on pool threads
+    private readonly Stopwatch _sinceFirewallCheck = Stopwatch.StartNew();
+    private readonly ConcurrentQueue<string> _webCommands = new ConcurrentQueue<string>(); // from server threads
+    private volatile string _webStatus = "{}";
     private long _durationMs;
     private long _totalMs;
     private string _mode = "down"; // down, or up (stopwatch)
@@ -57,7 +68,7 @@ public class SlideTimer : Form
         DoubleBuffered = true;
         Opacity = _settings.Opacity;
         _tick.Interval = 100;
-        _tick.Tick += delegate { ReloadSettings(); RunRemoteCommands(); RefreshTimer(); WriteStatus(); };
+        _tick.Tick += delegate { ReloadSettings(); RunRemoteCommands(); RunWebCommands(); RefreshTimer(); WriteStatus(); };
     }
 
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -97,6 +108,8 @@ public class SlideTimer : Form
     {
         base.OnLoad(e);
         StartRemote();
+        NetworkChange.NetworkAddressChanged += delegate { _networkChanged = true; };
+        StartWeb();
         _tick.Start();
         _watch.Reset();
         List<string> failed = RegisterHotKeys();
@@ -107,6 +120,8 @@ public class SlideTimer : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _tick.Stop();
+        StopWeb();
+        TryDelete(WebFile);
         TryDelete(StatusFile);
         base.OnFormClosed(e);
     }
@@ -130,13 +145,99 @@ public class SlideTimer : Form
     {
         if (_sinceSettingsCheck.ElapsedMilliseconds < 1000) return;
         _sinceSettingsCheck.Restart();
+        if (_networkChanged) ReportWeb();
+        if (_web != null && _firewall != "asking" && _sinceFirewallCheck.ElapsedMilliseconds >= 5000) CheckFirewall();
         DateTime time = Settings.FileTime();
         if (time == _settingsTime) return;
         _settingsTime = time;
         _settings = Settings.Load();
+        StartWeb();
         RegisterHotKeys();
         _placed = Rectangle.Empty;
         _painted = "";
+    }
+
+    private string WebFile { get { return Path.Combine(_remoteFolder, "web.txt"); } }
+
+    // Starts, stops or moves the web server when its settings change, and tells the settings dialog the result in web.txt:
+    // "off", "on|port|key|address,address...|firewall state" or "error|port|message".
+    private void StartWeb()
+    {
+        string setup = _settings.WebOn ? _settings.WebPort + "|" + _settings.Get("web_key") : "";
+        if (setup == _webSetup) return;
+        StopWeb();
+        _webSetup = setup;
+        _webError = null;
+        if (_firewall != "asking") _firewall = "unknown";
+        if (setup.Length > 0)
+        {
+            WebControl control = new WebControl(delegate { return _webStatus; }, _webCommands.Enqueue);
+            try { _web = new WebServer(_settings.WebPort, _settings.Get("web_key"), control.Handle); }
+            catch (SocketException ex) { _webError = ex.Message; }
+        }
+        if (_web != null) CheckFirewall();
+        ReportWeb();
+    }
+
+    // Hundreds of rules to read, so not on the thread that draws the timer.
+    private void CheckFirewall()
+    {
+        _sinceFirewallCheck.Restart();
+        int port = _settings.WebPort;
+        System.Threading.ThreadPool.QueueUserWorkItem(delegate
+        {
+            string state;
+            try { state = Firewall.Allows(port) ? "allowed" : "blocked"; }
+            catch (Exception) { state = "unknown"; } // only a hint; it must never stop the timer
+            if (_firewall == "asking" || _firewall == state) return;
+            _firewall = state;
+            _networkChanged = true;
+        });
+    }
+
+    // Asked for from the settings dialog. A message here first says who is asking, and brings Windows' question to the front.
+    private void AllowFirewall()
+    {
+        if (_web == null || _firewall == "asking") return;
+        _firewall = "asking";
+        _networkChanged = true;
+        System.Threading.Thread thread = new System.Threading.Thread(delegate()
+        {
+            const MessageBoxOptions onTop = (MessageBoxOptions)0x50000; // MB_TOPMOST | MB_SETFOREGROUND
+            try
+            {
+                if (MessageBox.Show(Strings.FirewallAsk, Strings.AppName, MessageBoxButtons.OKCancel, MessageBoxIcon.Question, MessageBoxDefaultButton.Button1,
+                    onTop | (Strings.Persian ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : 0)) == DialogResult.OK) Firewall.Allow();
+            }
+            catch (Exception ex) { MessageBox.Show(Strings.FirewallFailed + ex.Message, Strings.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1, onTop); }
+            _firewall = "unknown"; // checked again within 5 s
+            _networkChanged = true;
+        });
+        thread.SetApartmentState(System.Threading.ApartmentState.STA);
+        thread.IsBackground = true;
+        thread.Start();
+    }
+
+    private void ReportWeb()
+    {
+        _networkChanged = false;
+        string report = _web != null ? "on|" + _webSetup + "|" + string.Join(",", WebServer.Addresses().ToArray()) + "|" + _firewall
+            : _webError != null ? "error|" + _settings.WebPort + "|" + _webError
+            : "off";
+        try { File.WriteAllText(WebFile, report); }
+        catch (Exception ex) { if (!IsFileError(ex)) throw; }
+    }
+
+    private void StopWeb()
+    {
+        if (_web != null) _web.Stop();
+        _web = null;
+    }
+
+    private void RunWebCommands()
+    {
+        string command;
+        while (!IsDisposed && _webCommands.TryDequeue(out command)) RunRemoteCommand(command);
     }
 
     private string StatusFile { get { return Path.Combine(_remoteFolder, "status.txt"); } }
@@ -207,6 +308,7 @@ public class SlideTimer : Form
             case "corner3": _corner = 3; break;
             case "show": Visible = true; break;
             case "hide": Visible = false; break;
+            case "firewall": AllowFirewall(); break; // not offered by the web page
             case "quit": Close(); break;
         }
     }
@@ -214,6 +316,7 @@ public class SlideTimer : Form
     private void WriteStatus()
     {
         if (IsDisposed) return;
+        if (_web != null) _webStatus = WebStatus();
         string status = string.Join("|", new string[]
         {
             DescribeState(_watch.IsRunning, _watch.ElapsedMilliseconds),
@@ -235,6 +338,22 @@ public class SlideTimer : Form
         }
         catch (Exception ex) { if (!IsFileError(ex)) throw; } // retried on the next tick
     }
+
+    private string WebStatus()
+    {
+        Stage stage = _settings.GetStage(CurrentLevel);
+        return "{\"state\":" + WebControl.Text(DescribeState(_watch.IsRunning, _watch.ElapsedMilliseconds))
+            + ",\"time\":" + WebControl.Text(CurrentText)
+            + ",\"level\":" + CurrentLevel
+            + ",\"minutes\":" + (_mode == "down" ? _durationMs / 60000 : 0)
+            + ",\"corner\":" + _corner
+            + ",\"visible\":" + (Visible ? "true" : "false")
+            + ",\"mode\":" + WebControl.Text(_mode)
+            + ",\"fg\":" + WebControl.Text(Html(stage.Fore))
+            + ",\"bg\":" + WebControl.Text(Html(stage.Back)) + "}";
+    }
+
+    private static string Html(Color color) { return string.Format("#{0:X2}{1:X2}{2:X2}", color.R, color.G, color.B); }
 
     protected override void WndProc(ref Message m)
     {

@@ -83,6 +83,32 @@ public static class TimerView
         return path;
     }
 
+    // The top right corner of a slide three times the area's height, so the box is big enough to judge.
+    // inLevelMs animates the countdown and the pulse.
+    public static void DrawPreview(Graphics g, Rectangle area, Settings settings, int level, long inLevelMs)
+    {
+        int height = area.Height * 3;
+        int width = height * 16 / 9;
+        Rectangle slide = new Rectangle(area.Right - width, area.Top, width, height);
+        using (Brush back = new LinearGradientBrush(slide, Color.FromArgb(240, 244, 250), Color.FromArgb(200, 212, 230), 90f))
+            g.FillRectangle(back, area);
+        using (Brush line = new SolidBrush(Color.FromArgb(150, 160, 180)))
+        {
+            g.FillRectangle(line, area.Left + area.Width / 12, area.Top + area.Height * 2 / 5, area.Width * 5 / 10, area.Height / 9);
+            g.FillRectangle(line, area.Left + area.Width / 12, area.Top + area.Height * 2 / 3, area.Width * 4 / 10, area.Height / 14);
+        }
+        using (Pen edge = new Pen(Color.FromArgb(160, 160, 160)))
+            g.DrawRectangle(edge, area.Left, area.Top, area.Width - 1, area.Height - 1);
+
+        Stage stage = settings.GetStage(level);
+        long remaining = level == 0 ? 754000 : level == Overtime ? -inLevelMs - 1000 : Math.Max(1000, stage.ThresholdMs(600000) - inLevelMs);
+        float alpha = level == 0 ? 1f : PulseAlpha(stage, inLevelMs);
+        Rectangle box = Place(slide, settings, 0);
+        g.SetClip(area);
+        Draw(g, box, settings, stage, FormatTime(remaining, settings.Format), settings.Opacity * alpha);
+        g.ResetClip();
+    }
+
     public static void Draw(Graphics g, RectangleF box, Settings settings, Stage stage, string text, float alpha)
     {
         g.SmoothingMode = SmoothingMode.AntiAlias;

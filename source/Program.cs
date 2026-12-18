@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Slide Timer")]
 [assembly: AssemblyCompany("Dara Joukar")]
 [assembly: AssemblyCopyright("Dara Joukar")]
-[assembly: AssemblyVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
 
 // Usage: SlideTimer.exe [timer [minutes] | control | test]; with no arguments it asks.
 public static class Program
@@ -114,6 +114,14 @@ public static class Program
         Settings bad = Settings.Parse(new[] { "size=abc", "opacity=500", "normal_bg=red", "format=xx", "stage1_speed=10" });
         Settings language = Settings.Parse(new[] { "language=en", "size=9" });
         language.ResetToDefaults();
+        Settings keys = Settings.Parse(new[] { "key_start=Ctrl+Alt+R", "web=1", "web_key=abcdefghijkmnpqrst2" });
+        Settings noKey = new Settings();
+        noKey.Set("key_start", "");
+        HttpCall call = HttpCall.Parse("POST /preview?level=2&k=a%20b HTTP/1.1\r\nHost: x\r\ncontent-length: 12");
+        bool[,] qr = QrCode.Encode("http://192.168.1.20:8080/?k=abcdefghijkmnpqrst2");
+        int qrHash = 0; // of a code checked with a real QR reader
+        foreach (bool dark in qr) qrHash = unchecked(qrHash * 31 + (dark ? 1 : 0));
+        string app = @"v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|Profile=Private|App=C:\t.exe|Name=x|";
         Settings blink = Settings.Parse(new[] { "stage1_pulse=blink", "stage1_for=1" });
         return TimerView.FormatTime(900000, "mmss") == "15:00"
             && TimerView.FormatTime(599001, "mmss") == "10:00"
@@ -154,6 +162,27 @@ public static class Program
             && Settings.ParseHotKey("Ctrl+Alt") == Keys.None
             && Settings.FormatHotKey(Keys.Control | Keys.Alt | Keys.D1) == "Ctrl+Alt+1"
             && Settings.FormatHotKey(Settings.ParseHotKey("Ctrl+Shift+F5")) == "Ctrl+Shift+F5"
+            && d.DuplicateHotKey() == null && keys.DuplicateHotKey() == "Ctrl+Alt+R"
+            && noKey.HotKey("start") == Keys.None && noKey.HotKey("reset") != Keys.None
+            && !d.WebOn && d.WebPort == 8080 && keys.WebOn && !Settings.Parse(new[] { "web=1" }).WebOn
+            && Settings.NewWebKey().Length == 19 && Settings.NewWebKey() != Settings.NewWebKey()
+            && call.Method == "POST" && call.Path == "/preview" && call.Get("level") == "2" && call.Get("k") == "a b" && call.BodyLength == 12
+            && HttpCall.Parse("GET / HTTP/1.1").Get("k") == ""
+            && HttpCall.Parse("DELETE / HTTP/1.1") == null && HttpCall.Parse("nonsense") == null
+            && HttpCall.Parse("POST /cmd HTTP/1.1\r\nContent-Length: -5") == null
+            && WebServer.SameText("abc", "abc") && !WebServer.SameText("abd", "abc") && !WebServer.SameText("ab", "abc") && !WebServer.SameText("", "")
+            && WebControl.IsCommand("180") && WebControl.IsCommand("corner3") && !WebControl.IsCommand("181") && !WebControl.IsCommand("0") && !WebControl.IsCommand("format c:")
+            && WebControl.Text("a\"<\n") == "\"a\\\"\\u003c\\u000a\""
+            && QrCode.FormatBits(5) == 0x40CE && qr.GetLength(0) == 33 && qrHash == 1013798538 && QrCode.Encode(new string('a', 107)) == null
+            && !Firewall.RulesAllow(new string[0], @"C:\t.exe", 8080, 2) && Firewall.RulesAllow(new string[0], @"C:\t.exe", 8080, 0)
+            && Firewall.RulesAllow(new[] { app }, @"c:\T.exe", 8080, 2) && !Firewall.RulesAllow(new[] { app }, @"C:\t.exe", 8080, 6)
+            && !Firewall.RulesAllow(new[] { app }, @"C:\other.exe", 8080, 2)
+            && !Firewall.RulesAllow(new[] { app, app.Replace("Allow", "Block") }, @"C:\t.exe", 8080, 2)
+            && !Firewall.RulesAllow(new[] { app.Replace("TRUE", "FALSE") }, @"C:\t.exe", 8080, 2) && !Firewall.RulesAllow(new[] { app.Replace("=6", "=17") }, @"C:\t.exe", 8080, 2)
+            && Firewall.RulesAllow(new[] { "v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|LPort=80|LPort=8080|Name=x|" }, @"C:\t.exe", 8080, 6)
+            && Firewall.RulesAllow(new[] { "v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|LPort2_10=8000-9000|Name=x|" }, @"C:\t.exe", 8080, 6)
+            && !Firewall.RulesAllow(new[] { "v2.33|Action=Allow|Active=TRUE|Dir=In|Protocol=6|LPort=8080|Svc=x|Name=x|" }, @"C:\t.exe", 8080, 2)
+            && !WebControl.IsCommand("firewall")
             && SlideTimer.DescribeState(false, 0) == "ready"
             && SlideTimer.DescribeState(true, 10) == "running"
             && SlideTimer.DescribeState(false, 10) == "paused"

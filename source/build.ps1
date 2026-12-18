@@ -4,8 +4,8 @@ $exe = Join-Path (Split-Path $PSScriptRoot) 'SlideTimer.exe'
 Push-Location $PSScriptRoot
 try {
     & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize /codepage:65001 `
-        /win32icon:timer.ico /win32manifest:app.manifest /resource:timer.ico,timer.ico /resource:github.png,github.png /resource:timer.png,timer.png `
-        /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "/out:$exe" Program.cs Strings.cs Settings.cs TimerView.cs SlideTimer.cs SlideControl.cs SettingsForm.cs PaddedBox.cs AboutForm.cs
+        /win32icon:timer.ico /win32manifest:app.manifest /resource:timer.ico,timer.ico /resource:github.png,github.png /resource:timer.png,timer.png /resource:web.html,web.html `
+        /reference:System.Windows.Forms.dll /reference:System.Drawing.dll "/out:$exe" Program.cs Strings.cs Settings.cs TimerView.cs SlideTimer.cs SlideControl.cs SettingsForm.cs SettingsSchema.cs PaddedBox.cs WebServer.cs WebControl.cs QrCode.cs Firewall.cs AboutForm.cs
     if ($LASTEXITCODE) { throw 'Build failed' }
 } finally { Pop-Location }
 

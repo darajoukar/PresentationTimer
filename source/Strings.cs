@@ -113,6 +113,32 @@ public static class Strings
     public static string HotKeyHelp { get { return T("روی هر کادر کلیک کنید و کلید جدید را با Ctrl یا Alt بزنید. Delete کلید را حذف می‌کند. این کلیدها روی سیستم ارائه‌دهنده کار می‌کنند.", "Click a box and press the new keys with Ctrl or Alt. Delete removes the key. These keys work on the presentation computer."); } }
     public static string[] HotKeyNames { get { return Persian ? new[] { "۵ دقیقه", "۱۰ دقیقه", "۱۵ دقیقه", "شروع / توقف", "ریست تایمر", "گوشه‌ی بعدی", "مخفی / نمایش", "بستن تایمر" } : new[] { "5 minutes", "10 minutes", "15 minutes", "Start / pause", "Reset", "Next corner", "Hide / show", "Close the timer" }; } }
 
+    public static string TabWeb { get { return T("کنترل با مرورگر", "Browser control"); } }
+    public static string WebHelp { get { return T("تایمر را از مرورگر گوشی، تبلت یا هر سیستم دیگر در همین شبکه کنترل کنید. هر کسی این آدرس را داشته باشد می‌تواند تایمر را کنترل کند.", "Control the timer from the browser of a phone, tablet or any other computer on this network. Anyone with this address can control the timer."); } }
+    public static string WebOn { get { return T("فعال", "On"); } }
+    public static string WebPortLabel { get { return T("پورت", "Port"); } }
+    public static string WebKeyLabel { get { return T("کد دسترسی", "Access key"); } }
+    public static string WebNewKey { get { return T("کد جدید", "New key"); } }
+    public static string WebAddress { get { return T("آدرس (با دوربین گوشی اسکن کنید)", "Address (scan with the phone's camera)"); } }
+    public static string WebCopy { get { return T("کپی آدرس", "Copy address"); } }
+    public static string WebPressApply { get { return T("برای فعال شدن تغییرها «اعمال» را بزنید.", "Press Apply to put the changes into effect."); } }
+    public static string WebOff { get { return T("خاموش است.", "Off."); } }
+    public static string WebWaiting { get { return T("در انتظار تایمر؛ تایمر باید روی سیستم ارائه‌دهنده باز باشد.", "Waiting for the timer; it must be open on the presentation computer."); } }
+    public static string WebNoNetwork { get { return T("سیستم ارائه‌دهنده به شبکه وصل نیست.", "The presentation computer is not on a network."); } }
+    public static string WebFailed(int port) { return T("تایمر نتوانست پورت " + port + " را باز کند؛ پورت دیگری انتخاب کنید.\n", "The timer could not open port " + port + "; choose another port.\n"); }
+    public static string FirewallBlocked { get { return T("⚠ فایروال ویندوز سیستم ارائه‌دهنده جلوی اتصال گوشی را می‌گیرد.\nتا اجازه ندهید، آدرس روی گوشی باز نمی‌شود. با زدن این دکمه، پیام تأیید روی سیستم ارائه‌دهنده باز می‌شود. ویندوز تأیید مدیر سیستم را از راه دور قبول نمی‌کند؛ یک نفر باید همان‌جا تأیید کند. قبل از شروع ارائه انجامش دهید.", "⚠ Windows Firewall on the presentation computer is blocking phones.\nThe address will not open on a phone until you allow it. This button opens a confirmation on the presentation computer. Windows does not accept the administrator's approval remotely: someone must approve it there. Do it before the talks start."); } }
+    public static string FirewallAllow { get { return T("اجازه در فایروال ویندوز", "Allow in Windows Firewall"); } }
+    public static string FirewallAsking { get { return T("در انتظار تأیید روی سیستم ارائه‌دهنده: آنجا OK و بعد Yes را بزنید.", "Waiting for the presentation computer: press OK there, then Yes."); } }
+    public static string FirewallAllowed { get { return T("✓ فایروال ویندوز جلوی اتصال را نمی‌گیرد (یا خاموش است).\nاگر آنتی‌ویروس سیستم ارائه‌دهنده فایروال جداگانه دارد، برنامه نمی‌تواند آن را بررسی کند: اگر آدرس روی گوشی باز نشد، SlideTimer.exe یا همین پورت را در آن هم مجاز کنید.", "✓ Windows Firewall is not blocking the connection (or is off).\nIf the antivirus on the presentation computer has its own firewall, this program cannot check it: if the address does not open on a phone, allow SlideTimer.exe or this port there too."); } }
+    public static string FirewallAsk { get { return T("از پنجره‌ی کنترل درخواست شده که فایروال ویندوز به تایمر اجازه‌ی اتصال بدهد، تا بتوان آن را از مرورگر گوشی کنترل کرد.\n\nاگر OK را بزنید، ویندوز تأیید مدیر سیستم را می‌خواهد.", "The control window asks to let the timer through Windows Firewall, so that it can be controlled from a phone's browser.\n\nIf you press OK, Windows asks for an administrator's permission."); } }
+    public static string FirewallFailed { get { return T("اجازه‌ی فایروال تنظیم نشد:\n", "Could not set the firewall permission:\n"); } }
+    public static string WebWrongKey { get { return T("آدرس درست نیست یا کد آن عوض شده است. آدرس جدید را از تنظیمات پیشرفته بگیرید.", "This address is wrong or its key has changed. Get the new address from Advanced settings."); } }
+    public static string WebBadHotKey { get { return T("این کلید میانبر درست نیست (مثال: Ctrl+Alt+S): ", "This hotkey is not valid (example: Ctrl+Alt+S): "); } }
+    public static string WebTabControl { get { return T("کنترل", "Control"); } }
+    public static string WebApplied { get { return T("اعمال شد", "Applied"); } }
+    public static string WebLoading { get { return T("در حال دریافت…", "Loading…"); } }
+    public static string WebHotKeyHint { get { return T("کلیدهای جدید را بزنید یا بنویسید، مثل Ctrl+Alt+S. کادر خالی یعنی بدون کلید. این کلیدها روی سیستم ارائه‌دهنده کار می‌کنند.", "Press the new keys or type them, like Ctrl+Alt+S. An empty box means no key. These keys work on the presentation computer."); } }
+
     public static string Close { get { return T("بستن", "Close"); } }
     public static string BrowserFailed { get { return T("مرورگر باز نشد. آدرس:\n", "Could not open the browser. Address:\n"); } }
 }

@@ -154,7 +154,7 @@ public class SlideControl : Form
 
     private void ShowSettings()
     {
-        using (SettingsForm form = new SettingsForm(Settings.Load()))
+        using (SettingsForm form = new SettingsForm(Settings.Load(), Send))
         {
             form.ShowDialog(this);
             _settings = Settings.Load();
