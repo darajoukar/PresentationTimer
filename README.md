@@ -187,13 +187,14 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 منتشرشده با مجوز [MIT](LICENSE). برای گزارش مشکل یا پیشنهاد، از بخش [Issues](../../issues) استفاده کنید.
 
-## آخرین نسخه: ۲.۱.۰
+## آخرین نسخه: ۲.۲.۰
 
-- **کنترل با مرورگر:** کنترل تایمر و تنظیمات پیشرفته از گوشی، تبلت یا هر سیستم دیگر در همان شبکه، با اسکن QR code ([راهنما](#کنترل-با-مرورگر))
-- **وضعیت فایروال ویندوز** در تنظیمات، با دکمه‌ی درخواست اجازه
-- **رفع اشکال:** کلید میانبر حذف‌شده دیگر بعد از «اعمال» به پیش‌فرض برنمی‌گردد.
+- **کم یا زیاد کردن زمان وسط ارائه** با دکمه‌ها یا کلیدهای +1 و −1 دقیقه
+- **[چک قبل از مراسم](#چک-قبل-از-مراسم)** برای پوشه، تایمر، نمایشگرها و برق، به‌همراه آزمایش رنگ‌ها روی پرده
+- **کم‌رنگ تا زمان هشدار** (اختیاری) و نمایش روشن‌تر آدرس‌های کنترل با مرورگر
+- **رفع اشکال:** با VPN روشن، QR code ممکن بود آدرسی را نشان دهد که روی گوشی باز نمی‌شود.
 
-[دانلود و توضیحات کامل نسخه‌ی ۲.۱.۰](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.1.0) · [همه‌ی نسخه‌ها](../../releases)
+[دانلود و توضیحات کامل نسخه‌ی ۲.۲.۰](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.2.0) · [همه‌ی نسخه‌ها](../../releases)
 
 </div>
 
@@ -384,10 +385,11 @@ Designed and developed by **Dara Joukar**.
 
 Released under the [MIT License](LICENSE). Report problems or suggest ideas in [Issues](../../issues).
 
-## Latest release: 2.1.0
+## Latest release: 2.2.0
 
-- **Browser control:** control the timer and its advanced settings from a phone, tablet or any other computer on the same network by scanning a QR code ([guide](#browser-control))
-- **Windows Firewall status** in the settings, with a button to ask for permission
-- **Fixed:** a removed hotkey no longer comes back as the default after **Apply**.
+- **Change the time during a talk** with the +1 and −1 minute buttons or hotkeys
+- **[Pre-event check](#pre-event-check)** of the folder, the timer, the displays and the power, with a test of the colors on screen
+- **Dim until the warning** (optional), and clearer addresses for browser control
+- **Fixed:** with a VPN on, the QR code could show an address that phones cannot reach.
 
-[Download and full notes for 2.1.0](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.1.0) · [All releases](../../releases)
+[Download and full notes for 2.2.0](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.2.0) · [All releases](../../releases)
