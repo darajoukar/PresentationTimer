@@ -1,8 +1,8 @@
-﻿using System;
+﻿﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Drawing.Text;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -10,25 +10,26 @@ using System.Windows.Forms;
 public class SlideTimer : Form
 {
     public const int MaxMinutes = 180;
-    private const int WarningMs = 60000;
+    public const string ProtocolVersion = "2";
     private const int HeartbeatMs = 1000;
     private const int WmHotkey = 0x0312;
-    private const uint CtrlAltNoRepeat = 0x4003;
-
-    private static readonly Keys[] HotKeys =
-    {
-        Keys.D1, Keys.D2, Keys.D3, Keys.S, Keys.R, Keys.C, Keys.H, Keys.Q
-    };
+    private const uint ModNoRepeat = 0x4000;
 
     private readonly Stopwatch _watch = new Stopwatch();
     private readonly Timer _tick = new Timer();
     private readonly string _remoteFolder;
     private readonly HashSet<string> _handled = new HashSet<string>();
     private readonly Stopwatch _sinceStatus = Stopwatch.StartNew();
+    private readonly Stopwatch _sinceSettingsCheck = Stopwatch.StartNew();
+    private Settings _settings = Settings.Load();
+    private DateTime _settingsTime = Settings.FileTime();
     private string _sentStatus;
     private long _durationMs;
+    private long _totalMs;
+    private string _mode = "down"; // down, or up (stopwatch)
     private int _corner;
     private string _painted = "";
+    private Rectangle _placed;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
@@ -37,6 +38,7 @@ public class SlideTimer : Form
     private struct MonitorInfo { public int Size; public Rect Monitor; public Rect Work; public int Flags; }
 
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint modifiers, uint key);
+    [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string className, string title);
     [DllImport("user32.dll")] private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint flags);
     [DllImport("user32.dll")] private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
@@ -46,16 +48,16 @@ public class SlideTimer : Form
     public SlideTimer(double minutes, string remoteFolder)
     {
         _remoteFolder = remoteFolder;
-        _durationMs = (long)(minutes * 60000);
+        _durationMs = _totalMs = (long)(minutes * 60000);
         Text = "SlideTimer";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         AutoScaleMode = AutoScaleMode.None;
         ShowInTaskbar = false;
         DoubleBuffered = true;
-        Opacity = 0.85;
+        Opacity = _settings.Opacity;
         _tick.Interval = 100;
-        _tick.Tick += delegate { RunRemoteCommands(); RefreshTimer(); WriteStatus(); };
+        _tick.Tick += delegate { ReloadSettings(); RunRemoteCommands(); RefreshTimer(); WriteStatus(); };
     }
 
     protected override bool ShowWithoutActivation { get { return true; } }
@@ -73,18 +75,16 @@ public class SlideTimer : Form
 
     private long RemainingMs { get { return _durationMs - _watch.ElapsedMilliseconds; } } // negative in overtime
 
-    public static string FormatTime(long ms)
-    {
-        long seconds = ms > 0 ? (ms + 999) / 1000 : -ms / 1000;
-        string sign = ms < 0 && seconds > 0 ? "-" : "";
-        return string.Format("{0}{1:00}:{2:00}", sign, seconds / 60, seconds % 60);
-    }
+    private int CurrentLevel { get { return _mode == "up" ? 0 : TimerView.Level(_settings, RemainingMs, _totalMs); } }
 
-    // 0 normal, 1 last minute, 2 time is up
-    public static int Level(long remainingMs)
+    private string CurrentText
     {
-        if (remainingMs <= 0) return 2;
-        return remainingMs <= WarningMs ? 1 : 0;
+        get
+        {
+            // Elapsed time is passed as negative so it rounds down like a stopwatch; the sign is dropped.
+            if (_mode == "up") return TimerView.FormatTime(-_watch.ElapsedMilliseconds, _settings.Format).TrimStart('-');
+            return TimerView.FormatTime(RemainingMs, _settings.Format);
+        }
     }
 
     public static string DescribeState(bool running, long elapsedMs)
@@ -98,14 +98,9 @@ public class SlideTimer : Form
         base.OnLoad(e);
         StartRemote();
         _tick.Start();
-        List<string> failed = new List<string>();
-        for (int i = 0; i < HotKeys.Length; i++)
-        {
-            if (!RegisterHotKey(Handle, i, CtrlAltNoRepeat, (uint)HotKeys[i]))
-                failed.Add("Ctrl+Alt+" + HotKeys[i].ToString().Replace("D1", "1").Replace("D2", "2").Replace("D3", "3"));
-        }
-        if (failed.Count > 0)
-            MessageBox.Show(Strings.HotKeysTaken + string.Join("\n", failed.ToArray()), Text);
+        _watch.Reset();
+        List<string> failed = RegisterHotKeys();
+        if (failed.Count > 0) MessageBox.Show(Strings.HotKeysTaken + string.Join("\n", failed.ToArray()), Text);
         RefreshTimer();
     }
 
@@ -114,6 +109,34 @@ public class SlideTimer : Form
         _tick.Stop();
         TryDelete(StatusFile);
         base.OnFormClosed(e);
+    }
+
+    private List<string> RegisterHotKeys()
+    {
+        List<string> failed = new List<string>();
+        for (int i = 0; i < Settings.HotKeyActions.Length; i++)
+        {
+            UnregisterHotKey(Handle, i);
+            Keys keys = _settings.HotKey(Settings.HotKeyActions[i]);
+            if (keys == Keys.None) continue;
+            uint modifiers = ModNoRepeat | ((keys & Keys.Alt) != 0 ? 1u : 0) | ((keys & Keys.Control) != 0 ? 2u : 0) | ((keys & Keys.Shift) != 0 ? 4u : 0);
+            if (!RegisterHotKey(Handle, i, modifiers, (uint)(keys & Keys.KeyCode))) failed.Add(Settings.FormatHotKey(keys));
+        }
+        return failed;
+    }
+
+    // The control window saves settings.ini in this folder; a new timestamp means "Apply" was pressed.
+    private void ReloadSettings()
+    {
+        if (_sinceSettingsCheck.ElapsedMilliseconds < 1000) return;
+        _sinceSettingsCheck.Restart();
+        DateTime time = Settings.FileTime();
+        if (time == _settingsTime) return;
+        _settingsTime = time;
+        _settings = Settings.Load();
+        RegisterHotKeys();
+        _placed = Rectangle.Empty;
+        _painted = "";
     }
 
     private string StatusFile { get { return Path.Combine(_remoteFolder, "status.txt"); } }
@@ -167,14 +190,15 @@ public class SlideTimer : Form
     private void RunRemoteCommand(string command)
     {
         int minutes;
-        if (int.TryParse(command, out minutes))
+        if (int.TryParse(command, NumberStyles.None, CultureInfo.InvariantCulture, out minutes))
         {
             if (minutes >= 1 && minutes <= MaxMinutes) SetMinutes(minutes);
             return;
         }
         switch (command)
         {
-            case "start": _watch.Start(); break;
+            case "up": SetStopwatch(); break;
+            case "start": Start(); break;
             case "pause": _watch.Stop(); break;
             case "reset": _watch.Reset(); break;
             case "corner0": _corner = 0; break;
@@ -193,11 +217,13 @@ public class SlideTimer : Form
         string status = string.Join("|", new string[]
         {
             DescribeState(_watch.IsRunning, _watch.ElapsedMilliseconds),
-            FormatTime(RemainingMs),
-            Level(RemainingMs).ToString(),
-            (_durationMs / 60000).ToString(),
+            CurrentText,
+            CurrentLevel.ToString(),
+            _mode == "down" ? (_durationMs / 60000).ToString() : "0",
             _corner.ToString(),
-            Visible ? "1" : "0"
+            Visible ? "1" : "0",
+            ProtocolVersion,
+            _mode
         });
         if (status == _sentStatus && _sinceStatus.ElapsedMilliseconds < HeartbeatMs) return;
         try
@@ -212,61 +238,86 @@ public class SlideTimer : Form
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WmHotkey) OnHotKey(HotKeys[m.WParam.ToInt32()]);
+        if (m.Msg == WmHotkey) OnHotKey(Settings.HotKeyActions[m.WParam.ToInt32()]);
         base.WndProc(ref m);
     }
 
-    private void OnHotKey(Keys key)
+    private void OnHotKey(string action)
     {
-        switch (key)
+        switch (action)
         {
-            case Keys.D1: SetMinutes(5); break;
-            case Keys.D2: SetMinutes(10); break;
-            case Keys.D3: SetMinutes(15); break;
-            case Keys.S:
-                if (_watch.IsRunning) _watch.Stop(); else _watch.Start();
+            case "5min": SetMinutes(5); break;
+            case "10min": SetMinutes(10); break;
+            case "15min": SetMinutes(15); break;
+            case "start":
+                if (_watch.IsRunning) _watch.Stop(); else Start();
                 break;
-            case Keys.R: _watch.Reset(); break;
-            case Keys.C: _corner = (_corner + 1) % 4; break;
-            case Keys.H: Visible = !Visible; break;
-            case Keys.Q: Close(); return;
+            case "reset": _watch.Reset(); break;
+            case "corner": _corner = (_corner + 1) % 4; break;
+            case "hide": Visible = !Visible; break;
+            case "quit": Close(); return;
         }
         RefreshTimer();
     }
 
     private void SetMinutes(int minutes)
     {
-        _durationMs = minutes * 60000L;
+        _mode = "down";
+        _durationMs = _totalMs = minutes * 60000L;
         _watch.Reset();
     }
+
+    private void SetStopwatch()
+    {
+        _mode = "up";
+        _watch.Reset();
+    }
+
+    private void Start() { _watch.Start(); }
 
     private void RefreshTimer()
     {
         // Re-applied every tick: PowerPoint raises its own slide show window above others.
         if (Visible) Place();
-        string state = FormatTime(RemainingMs) + Level(RemainingMs);
+
+        int level = CurrentLevel;
+        Stage stage = _settings.GetStage(level);
+        long inLevel = TimerView.TimeInLevel(_settings, level, RemainingMs, _totalMs);
+        float alpha = TimerView.PulseAlpha(stage, inLevel);
+        bool pulsing = level > 0 && stage.Pulse != "none" && (stage.PulseForMs == 0 || inLevel <= stage.PulseForMs);
+        _tick.Interval = pulsing ? 40 : 100; // smooth enough for a fade
+        double opacity = Math.Round(_settings.Opacity * alpha, 2);
+        if (Opacity != opacity) Opacity = opacity;
+
+        string state = CurrentText + level;
         if (state == _painted) return;
         _painted = state;
         Invalidate();
     }
 
-    private void Place()
+    private Rectangle MonitorBounds()
     {
-        // "screenClass" is PowerPoint's full-screen show window; without one, use the primary monitor.
-        IntPtr monitor = MonitorFromWindow(FindWindow("screenClass", null), 1);
+        string monitor = _settings.Monitor;
+        int number;
+        if (int.TryParse(monitor, out number) && number >= 1 && number <= Screen.AllScreens.Length) return Screen.AllScreens[number - 1].Bounds;
+        // "screenClass" is PowerPoint's full-screen show window; without one, the primary monitor.
+        IntPtr window = monitor == "primary" ? IntPtr.Zero : FindWindow("screenClass", null);
         MonitorInfo info = new MonitorInfo();
         info.Size = Marshal.SizeOf(typeof(MonitorInfo));
-        if (!GetMonitorInfo(monitor, ref info)) return;
+        if (!GetMonitorInfo(MonitorFromWindow(window, 1), ref info)) return Screen.PrimaryScreen.Bounds;
+        return Rectangle.FromLTRB(info.Monitor.Left, info.Monitor.Top, info.Monitor.Right, info.Monitor.Bottom);
+    }
 
-        Rect r = info.Monitor;
-        int height = (r.Bottom - r.Top) * 7 / 100;
-        int width = height * 5 / 2;
-        int margin = height / 4;
-        bool left = _corner == 1 || _corner == 2;
-        bool bottom = _corner == 2 || _corner == 3;
-        int x = left ? r.Left + margin : r.Right - margin - width;
-        int y = bottom ? r.Bottom - margin - height : r.Top + margin;
-        SetWindowPos(Handle, new IntPtr(-1), x, y, width, height, 0x10); // TOPMOST, NOACTIVATE
+    private void Place()
+    {
+        Rectangle box = TimerView.Place(MonitorBounds(), _settings, _corner);
+        if (box.Size != _placed.Size)
+        {
+            using (System.Drawing.Drawing2D.GraphicsPath shape = TimerView.Shape(new RectangleF(0, 0, box.Width, box.Height), _settings))
+                Region = new Region(shape);
+        }
+        _placed = box;
+        SetWindowPos(Handle, new IntPtr(-1), box.X, box.Y, box.Width, box.Height, 0x10); // TOPMOST, NOACTIVATE
     }
 
     protected override void OnResize(EventArgs e)
@@ -277,17 +328,9 @@ public class SlideTimer : Form
 
     protected override void OnPaint(PaintEventArgs e)
     {
-        long remaining = RemainingMs;
-        int level = Level(remaining);
-        e.Graphics.Clear(level == 2 ? Color.FromArgb(200, 0, 0) : level == 1 ? Color.White : Color.Black);
-        e.Graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using (Font font = new Font("Segoe UI Semibold", Math.Max(1, ClientSize.Height * 0.68f), GraphicsUnit.Pixel))
-        using (StringFormat format = new StringFormat(StringFormatFlags.NoWrap))
-        {
-            format.Alignment = StringAlignment.Center;
-            format.LineAlignment = StringAlignment.Center;
-            e.Graphics.DrawString(FormatTime(remaining), font, level == 1 ? Brushes.Black : Brushes.White, ClientRectangle, format);
-        }
+        int level = CurrentLevel;
+        e.Graphics.Clear(_settings.GetStage(level).Back);
+        TimerView.Draw(e.Graphics, ClientRectangle, _settings, _settings.GetStage(level), CurrentText, 1f);
     }
 
     public static void Start(double minutes, string remoteFolder)

@@ -25,7 +25,9 @@ public class SlideControl : Form
     private readonly Label _state = new Label();
     private readonly RadioButton[] _minutes = new RadioButton[3];
     private readonly RadioButton _custom;
-    private readonly NumericUpDown _customMinutes = new NumericUpDown();
+    private readonly PaddedBox _customBox = PaddedBox.Number(1, SlideTimer.MaxMinutes, 20, 0);
+    private readonly RadioButton _stopwatch;
+    private Settings _settings = Settings.Load();
     private readonly RadioButton[] _corners = new RadioButton[4];
     private readonly Button _run = new Button();
     private readonly Button _reset = new Button();
@@ -40,21 +42,22 @@ public class SlideControl : Form
         Font = new Font("Segoe UI", 11f);
         AutoScaleDimensions = new SizeF(96f, 96f);
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(380, 640);
-        MinimumSize = new Size(340, 600);
+        ClientSize = new Size(380, 520);
+        MinimumSize = new Size(340, 420);
         StartPosition = FormStartPosition.CenterScreen;
 
         TableLayoutPanel grid = new TableLayoutPanel();
         grid.Dock = DockStyle.Fill;
         grid.Padding = new Padding(10);
-        grid.ColumnCount = 6;
-        for (int i = 0; i < 6; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 6));
-        float[] rows = { 22, 8, 11, 11, 14, 10, 10, 10, 10 };
+        grid.ColumnCount = 12;
+        for (int i = 0; i < 12; i++) grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 12));
+        float[] rows = { 23, 9, 12, 12, 16, 14, 14 };
         foreach (float row in rows) grid.RowStyles.Add(new RowStyle(SizeType.Percent, row));
         Controls.Add(grid);
 
         MenuStrip menu = new MenuStrip();
         menu.RightToLeft = Strings.Rtl;
+        menu.Items.Add(Strings.AdvancedSettings, null, delegate { ShowSettings(); });
         menu.Items.Add(Strings.About, null, delegate { ShowAbout(); });
         menu.Items.Add(Strings.OtherLanguage, null, delegate { Program.SwitchLanguage(this); });
         Controls.Add(menu);
@@ -64,66 +67,50 @@ public class SlideControl : Form
         _time.TextAlign = ContentAlignment.MiddleCenter;
         _state.TextAlign = ContentAlignment.MiddleCenter;
         _state.RightToLeft = Strings.Rtl;
-        Place(grid, _time, 0, 0, 6);
-        Place(grid, _state, 1, 0, 6);
+        Place(grid, _time, 0, 0, 12);
+        Place(grid, _state, 1, 0, 12);
 
         for (int i = 0; i < 3; i++)
         {
             int minutes = (i + 1) * 5;
             _minutes[i] = Choice(Strings.Minutes(minutes), minutes.ToString());
-            Place(grid, _minutes[i], 2, Column(i * 2, 2), 2);
+            Place(grid, _minutes[i], 2, Column(i * 3, 3), 3);
         }
 
         _custom = Choice(Strings.Custom, null);
         _custom.Click += delegate { SendCustomMinutes(); };
-        Place(grid, _custom, 3, Column(0, 4), 4);
+        Place(grid, _custom, 3, Column(0, 8), 8);
 
-        _customMinutes.Minimum = 1;
-        _customMinutes.Maximum = SlideTimer.MaxMinutes;
-        _customMinutes.Value = 20;
-        _customMinutes.TextAlign = HorizontalAlignment.Center;
-        _customMinutes.AccessibleName = Strings.CustomMinutes;
-        _customMinutes.KeyPress += OnCustomKeyPress;
-        // A number box is always as tall as its font, so a frame as tall as the buttons gives it padding.
-        Panel frame = new Panel();
-        frame.BackColor = SystemColors.Window;
-        frame.Paint += delegate(object sender, PaintEventArgs e)
-        {
-            ControlPaint.DrawBorder(e.Graphics, frame.ClientRectangle, SystemColors.ControlDark, ButtonBorderStyle.Solid);
-        };
-        frame.Layout += delegate
-        {
-            _customMinutes.SetBounds(2, (frame.Height - _customMinutes.Height) / 2, frame.Width - 4, 0, BoundsSpecified.Location | BoundsSpecified.Width);
-            frame.Invalidate();
-        };
-        frame.Click += delegate { _customMinutes.Focus(); };
-        _customMinutes.BorderStyle = BorderStyle.None;
-        _customMinutes.EnabledChanged += delegate { frame.BackColor = _customMinutes.Enabled ? SystemColors.Window : SystemColors.Control; };
-        frame.Controls.Add(_customMinutes);
-        Place(grid, frame, 3, Column(4, 2), 2);
+        _customBox.Inner.AccessibleName = Strings.CustomMinutes;
+        _customBox.Inner.KeyPress += OnCustomKeyPress;
+        Place(grid, _customBox, 3, Column(8, 4), 4);
+
+        _stopwatch = Choice(Strings.Stopwatch, "up");
+        Place(grid, _stopwatch, 2, Column(9, 3), 3);
 
         _run.Font = new Font(Font.FontFamily, 14f, FontStyle.Bold);
         _run.Click += delegate { Send(State == "running" ? "pause" : "start"); };
-        Place(grid, _run, 4, 0, 6);
+        Place(grid, _run, 4, Column(0, 8), 8);
 
         _reset.Text = Strings.Reset;
         _reset.Click += delegate { Send("reset"); };
-        Place(grid, _reset, 5, 0, 6);
+        Place(grid, _reset, 4, Column(8, 4), 4);
 
-        // Placed by screen position in both languages, so not mirrored.
+        // A 2 x 2 block placed by screen position, so not mirrored inside; the block itself comes first in reading order.
+        int block = Column(0, 6);
         string[] names = Strings.Corners;
         for (int i = 0; i < 4; i++)
         {
             _corners[i] = Choice(names[i], "corner" + i);
-            Place(grid, _corners[i], i < 2 ? 6 : 7, i == 1 || i == 2 ? 0 : 3, 3);
+            Place(grid, _corners[i], i < 2 ? 5 : 6, block + (i == 1 || i == 2 ? 0 : 3), 3);
         }
 
         _show.Click += delegate { Send(IsShown ? "hide" : "show"); };
-        Place(grid, _show, 8, Column(0, 3), 3);
+        Place(grid, _show, 5, Column(6, 6), 6);
 
         _quit.Text = Strings.Quit;
         _quit.Click += delegate { ConfirmQuit(); };
-        Place(grid, _quit, 8, Column(3, 3), 3);
+        Place(grid, _quit, 6, Column(6, 6), 6);
 
         _tick.Interval = 150;
         _tick.Tick += delegate { RefreshWindow(); };
@@ -132,6 +119,8 @@ public class SlideControl : Form
 
     private string State { get { return _status == null ? "" : _status[1]; } }
     private bool IsShown { get { return _status != null && _status[6] == "1"; } }
+    private bool IsOldTimer { get { return _status != null && _status.Length == 7; } }
+    private string Mode { get { return _status == null || _status.Length < 9 ? "down" : _status[8]; } }
 
     private bool IsConnected
     {
@@ -139,7 +128,7 @@ public class SlideControl : Form
     }
 
     // Grid column in reading order: from the right in Persian, from the left in English.
-    private static int Column(int column, int span) { return Strings.Persian ? 6 - column - span : column; }
+    private static int Column(int column, int span) { return Strings.Persian ? 12 - column - span : column; }
 
     private static void Place(TableLayoutPanel grid, Control control, int row, int column, int span)
     {
@@ -161,12 +150,19 @@ public class SlideControl : Form
         return button;
     }
 
-    private void SendCustomMinutes() { Send(((int)_customMinutes.Value).ToString()); }
+    private void SendCustomMinutes() { Send(((int)_customBox.NumberBox.Value).ToString()); }
+
+    private void ShowSettings()
+    {
+        using (SettingsForm form = new SettingsForm(Settings.Load()))
+        {
+            form.ShowDialog(this);
+            _settings = Settings.Load();
+        }
+    }
 
     private void OnCustomKeyPress(object sender, KeyPressEventArgs e)
     {
-        // The Persian keyboard types ۰-۹, which the number box cannot parse.
-        if (char.IsDigit(e.KeyChar)) e.KeyChar = (char)('0' + (int)char.GetNumericValue(e.KeyChar));
         if (e.KeyChar != '\r') return;
         e.Handled = true;
         if (_custom.Enabled) SendCustomMinutes();
@@ -195,6 +191,13 @@ public class SlideControl : Form
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
+        // Small or zoomed screens: shrink to the space above the taskbar; the rows are percentages, so all of it scales.
+        Rectangle work = Screen.FromControl(this).WorkingArea;
+        if (Height > work.Height)
+        {
+            MinimumSize = new Size(MinimumSize.Width, Math.Min(MinimumSize.Height, work.Height));
+            SetBounds(Left, work.Top, Width, work.Height);
+        }
         // A lost network can block file calls for many seconds, so they stay off the window's thread.
         Thread network = new Thread(NetworkLoop);
         network.IsBackground = true;
@@ -252,7 +255,8 @@ public class SlideControl : Form
             using (StreamReader reader = new StreamReader(stream, Encoding.UTF8))
             {
                 string[] parts = reader.ReadToEnd().Split('|');
-                return parts.Length == 7 && parts[6].Length == 1 ? parts : null;
+                // Seven fields come from a version 1 timer.
+                return (parts.Length == 7 || parts.Length == 9) && parts[6].Length == 1 ? parts : null;
             }
         }
         catch (Exception ex) { if (!IsFileError(ex)) throw; return null; }
@@ -264,16 +268,19 @@ public class SlideControl : Form
         string[] status = _status;
         string state = State;
         bool running = state == "running";
-        bool warning = connected && status[3] == "1";
-        bool overtime = connected && status[3] == "2";
+        int level = connected ? int.Parse(status[3]) : 0;
+        if (IsOldTimer && level == 2) level = TimerView.Overtime;
+        bool overtime = level == TimerView.Overtime;
+        Stage colors = _settings.GetStage(level);
 
         _time.Text = connected ? status[2] : "--:--";
-        _time.BackColor = overtime ? Color.FromArgb(200, 0, 0) : warning ? Color.White : Color.Black;
-        _time.ForeColor = warning ? Color.Black : Color.White;
+        _time.BackColor = colors.Back;
+        _time.ForeColor = colors.Fore;
 
-        bool problem = !connected || _sendFailed;
+        bool problem = !connected || _sendFailed || IsOldTimer;
         _state.Text = !connected ? Strings.Disconnected
             : _sendFailed ? Strings.SendFailed
+            : IsOldTimer ? Strings.OldTimer
             : running ? (overtime ? Strings.Overtime : Strings.Running)
             : state == "paused" ? Strings.Paused
             : Strings.Ready;
@@ -282,7 +289,8 @@ public class SlideControl : Form
 
         // Locked while running: one stray click would wipe the speaker's time.
         foreach (RadioButton button in _minutes) button.Enabled = connected && !running;
-        _custom.Enabled = _customMinutes.Enabled = _reset.Enabled = connected && !running;
+        _custom.Enabled = _customBox.Enabled = _reset.Enabled = connected && !running;
+        _stopwatch.Enabled = connected && !running && !IsOldTimer;
         foreach (RadioButton button in _corners) button.Enabled = connected;
         _run.Enabled = connected;
         _show.Enabled = connected;
@@ -290,13 +298,15 @@ public class SlideControl : Form
 
         _run.Text = running ? Strings.Pause : state == "paused" ? Strings.Resume : Strings.Start;
         _show.Text = connected && !IsShown ? Strings.Show : Strings.Hide;
+        string mode = Mode;
         bool preset = false;
         for (int i = 0; i < 3; i++)
         {
-            _minutes[i].Checked = connected && status[4] == ((i + 1) * 5).ToString();
+            _minutes[i].Checked = connected && mode == "down" && status[4] == ((i + 1) * 5).ToString();
             preset |= _minutes[i].Checked;
         }
-        _custom.Checked = connected && !preset;
+        _custom.Checked = connected && mode == "down" && !preset;
+        _stopwatch.Checked = connected && mode == "up";
         for (int i = 0; i < 4; i++) _corners[i].Checked = connected && status[5] == i.ToString();
     }
 }

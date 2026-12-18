@@ -5,7 +5,7 @@ using System.Windows.Forms;
 public static class Strings
 {
     public static readonly bool Persian = ChoosePersian(
-        Program.ReadSetting("language"), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, HasPersianKeyboard());
+        Settings.Load().Get("language"), CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, HasPersianKeyboard());
 
     // An explicit choice wins; otherwise Persian Windows, or a Persian keyboard on English Windows (common in Iran).
     public static bool ChoosePersian(string setting, string uiLanguage, bool persianKeyboard)
@@ -63,6 +63,55 @@ public static class Strings
     }
 
     public static string Minutes(int minutes) { return Persian ? minutes + " دقیقه" : minutes + " min"; }
+
+    public static string AdvancedSettings { get { return T("تنظیمات پیشرفته", "Advanced settings"); } }
+    public static string Stopwatch { get { return T("کرنومتر", "Stopwatch"); } }
+    public static string OldTimer { get { return T("تایمر نسخه‌ی قدیمی است؛ به‌روزش کنید", "The timer is an older version; update it"); } }
+
+    public static string PreviewOf { get { return T("پیش‌نمایش:", "Preview:"); } }
+    public static string LevelNormal { get { return T("حالت عادی", "Normal"); } }
+    public static string LevelOvertime { get { return T("پایان وقت", "Time is up"); } }
+    public static string Warning(int number) { return Persian ? "هشدار " + (char)('۰' + number) : "Warning " + number; }
+    public static string Apply { get { return T("اعمال", "Apply"); } }
+    public static string ResetDefaults { get { return T("بازگشت به پیش‌فرض", "Reset to defaults"); } }
+    public static string DuplicateHotKey { get { return T("این کلید برای دو کار انتخاب شده است: ", "This key is set for two actions: "); } }
+    public static string SaveSettingsFailed { get { return T("تنظیمات ذخیره نشد:\n", "Could not save the settings:\n"); } }
+
+    public static string TabAppearance { get { return T("ظاهر", "Appearance"); } }
+    public static string TabStages { get { return T("هشدارها", "Warnings"); } }
+    public static string TabHotKeys { get { return T("کلیدهای میانبر", "Hotkeys"); } }
+    public static string HeadingBox { get { return T("کادر", "Box"); } }
+    public static string HeadingText { get { return T("متن", "Text"); } }
+    public static string HeadingScreen { get { return T("نمایشگر", "Display"); } }
+    public static string BoxSize { get { return T("ارتفاع کادر (٪ ارتفاع صفحه)", "Box height (% of screen height)"); } }
+    public static string BoxRatio { get { return T("نسبت عرض به ارتفاع", "Width to height ratio"); } }
+    public static string MarginX { get { return T("فاصله از لبه‌ی چپ یا راست (٪ ارتفاع کادر)", "Distance from left or right edge (% of box height)"); } }
+    public static string MarginY { get { return T("فاصله از لبه‌ی بالا یا پایین (٪ ارتفاع کادر)", "Distance from top or bottom edge (% of box height)"); } }
+    public static string Radius { get { return T("گردی گوشه‌ها (٪)", "Corner rounding (%)"); } }
+    public static string BorderWidth { get { return T("ضخامت حاشیه (٪ ارتفاع کادر)", "Border width (% of box height)"); } }
+    public static string BorderColor { get { return T("رنگ حاشیه", "Border color"); } }
+    public static string OpacityLabel { get { return T("پررنگی (٪)", "Opacity (%)"); } }
+    public static string FontLabel { get { return T("فونت", "Font"); } }
+    public static string Bold { get { return T("ضخیم", "Bold"); } }
+    public static string TextSize { get { return T("اندازه‌ی عدد (٪ ارتفاع کادر)", "Digit size (% of box height)"); } }
+    public static string FormatLabel { get { return T("نمایش زمان", "Time format"); } }
+    public static string[] Formats { get { return Persian ? new[] { "دقیقه:ثانیه (12:34)", "ساعت:دقیقه:ثانیه (0:12:34)", "فقط دقیقه (13)" } : new[] { "Minutes:seconds (12:34)", "Hours:minutes:seconds (0:12:34)", "Minutes only (13)" }; } }
+    public static string MonitorLabel { get { return T("نمایشگر تایمر", "Timer display"); } }
+    public static string MonitorAuto { get { return T("خودکار (همان‌جا که اسلایدشو است)", "Automatic (where the slide show is)"); } }
+    public static string MonitorPrimary { get { return T("نمایشگر اصلی", "Main display"); } }
+    public static string MonitorNumber(int number) { return Persian ? "نمایشگر " + (char)('۰' + number) + " سیستم ارائه‌دهنده" : "Display " + number + " of the presentation computer"; }
+    public static string TextColor { get { return T("رنگ عدد", "Digit color"); } }
+    public static string BackColorLabel { get { return T("رنگ زمینه", "Background color"); } }
+    public static string PulseLabel { get { return T("پالس", "Pulse"); } }
+    public static string[] Pulses { get { return Persian ? new[] { "بدون پالس", "چشمک", "کم‌رنگ و پررنگ شدن" } : new[] { "None", "Blink", "Fade in and out" }; } }
+    public static string PulseSpeed { get { return T("سرعت پالس (بار در ثانیه، حداکثر ۳)", "Pulse speed (per second, at most 3)"); } }
+    public static string PulseFor { get { return T("مدت پالس (ثانیه، ۰ یعنی تا آخر)", "Pulse for (seconds, 0 means throughout)"); } }
+    public static string StageOn { get { return T("فعال", "On"); } }
+    public static string StageAt { get { return T("شروع از باقی‌مانده‌ی", "Starts when remaining is"); } }
+    public static string StageUnit { get { return T("واحد", "Unit"); } }
+    public static string[] Units { get { return Persian ? new[] { "دقیقه", "درصد کل زمان" } : new[] { "Minutes", "Percent of the length" }; } }
+    public static string HotKeyHelp { get { return T("روی هر کادر کلیک کنید و کلید جدید را با Ctrl یا Alt بزنید. Delete کلید را حذف می‌کند. این کلیدها روی سیستم ارائه‌دهنده کار می‌کنند.", "Click a box and press the new keys with Ctrl or Alt. Delete removes the key. These keys work on the presentation computer."); } }
+    public static string[] HotKeyNames { get { return Persian ? new[] { "۵ دقیقه", "۱۰ دقیقه", "۱۵ دقیقه", "شروع / توقف", "ریست تایمر", "گوشه‌ی بعدی", "مخفی / نمایش", "بستن تایمر" } : new[] { "5 minutes", "10 minutes", "15 minutes", "Start / pause", "Reset", "Next corner", "Hide / show", "Close the timer" }; } }
 
     public static string Close { get { return T("بستن", "Close"); } }
     public static string BrowserFailed { get { return T("مرورگر باز نشد. آدرس:\n", "Could not open the browser. Address:\n"); } }

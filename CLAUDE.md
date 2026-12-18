@@ -1,6 +1,6 @@
 # Presentation Timer
 
-Silent countdown overlay on top of PowerPoint slide shows, controlled from a second computer through a shared folder. UI is Persian (RTL).
+Silent countdown overlay on top of PowerPoint slide shows, controlled from a second computer through a shared folder. UI is Persian (RTL) and English.
 
 ## Stack
 
@@ -10,15 +10,16 @@ Silent countdown overlay on top of PowerPoint slide shows, controlled from a sec
 ## Commands
 
 - Build: `powershell -NoProfile -ExecutionPolicy Bypass -File source\build.ps1` (writes `SlideTimer.exe` to the repo root; it is gitignored).
-- Self-test: `(Start-Process .\SlideTimer.exe -ArgumentList test -Wait -PassThru).ExitCode` must be `0`. It covers only time formatting and state logic in `Program.SelfTest`.
+- Self-test: `(Start-Process .\SlideTimer.exe -ArgumentList test -Wait -PassThru).ExitCode` must be `0`. It covers time formats, warning stages, box placement, pulse, settings parsing and fallbacks, hotkey parsing (`Program.SelfTest`); not the UI.
+- `settings.ini` next to the exe holds the language and every advanced setting (`Settings.cs`; keys and defaults in `DefaultValues`, which reproduce version 1). Bad or missing values fall back to defaults. The control window's settings dialog writes it (temp file + `File.Replace`) only on Apply; the timer polls its timestamp once a second and reloads, including hotkeys. Drawing is shared by the timer and the dialog preview in `TimerView.cs`.
 - All user-visible text is in `source/Strings.cs` with Persian and English. Language: `language=fa|en` in `settings.ini` next to the exe, else Persian if Windows UI is Persian or a Persian keyboard is installed (the developer machine is en-US UI with a Persian keyboard). Switching saves the file and calls `Application.Restart`.
 - A new `.cs` file or embedded resource must be added to the `csc` line in `build.ps1`.
 - `build.ps1` sets the PE flag `IMAGE_FILE_NET_RUN_FROM_SWAP` so the control window survives network loss when run from the share. Keep it.
 
 ## Remote protocol (both sides must change together; old and new versions do not mix)
 
-- Folder `remote\` next to the exe. The control window writes `<ticks>-<guid>.tmp`, then renames it to `.req`. One command per file: minutes `1`–`180`, `start`, `pause`, `reset`, `corner0`–`corner3`, `show`, `hide`, `quit`. The timer deletes each file after reading it and ignores files left from an earlier run.
-- The timer writes `status.txt` as `beat|state|time|level|minutes|corner|visible` (level 0 normal, 1 last minute, 2 overtime), at least once a second. The control window treats 3 s without a new beat as disconnected.
+- Folder `remote\` next to the exe. The control window writes `<ticks>-<guid>.tmp`, then renames it to `.req`. One command per file: minutes `1`–`180` (count down), `up` (stopwatch), `start`, `pause`, `reset`, `corner0`–`corner3`, `show`, `hide`, `quit`. The timer deletes each file after reading it and ignores files left from an earlier run.
+- The timer writes `status.txt` as `beat|state|time|level|minutes|corner|visible|protocol|mode` (level 0 normal, 1–3 warning stage, 4 overtime; protocol `2`; mode `down` or `up`), at least once a second. A 7-field status comes from a 1.x timer: the control window shows "older version". A 1.x control window cannot read a 2.x status and shows disconnected. The control window treats 3 s without a new beat as disconnected.
 - The control window does all file I/O on a background thread (SMB calls can hang) and drops commands older than 3 s.
 
 ## Conventions
@@ -36,6 +37,7 @@ Silent countdown overlay on top of PowerPoint slide shows, controlled from a sec
 - `Icon.ToBitmap` breaks on the PNG-compressed entries in `timer.ico`; use the embedded `timer.png`.
 - `PrintWindow` captures RTL dialogs mirrored; check them with a screen capture.
 - UI tests: click buttons with `BM_CLICK` posted to the control's handle (UI Automation gives it). Menu-strip items are invisible to UI Automation; press them through MSAA (`AccessibleObjectFromWindow` on the menu strip, `accDoDefaultAction`), from a separate process for items that open a modal dialog. The About dialog is a child of the main window in the UIA tree. Do not use real mouse clicks: the window may not come to the front and the click lands in another app.
+- More UI test notes: switch WinForms tabs with `TCM_SETCURFOCUS` (0x1330) sent to the `SysTabControl32` handle (tab items are not in UI Automation); press NumericUpDown arrows with mouse messages sent to the arrow control's handle; send `WM_CHAR` with `SendMessageW` (the ANSI version mangles Persian digits). A timer's look can be tested by writing `settings.ini` directly: the timer reloads it within a second.
 - PowerShell 5.1 reads a `.ps1` without BOM as ANSI, which breaks Persian strings in test scripts.
 - A 30–60 s delay on first start on offline machines is Windows Defender/SmartScreen waiting for a cloud lookup, not the app.
 

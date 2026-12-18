@@ -19,7 +19,7 @@
 
 <p align="center"><img src="docs/states.png" alt="حالت عادی، دقیقه‌ی آخر، پایان وقت"><br>حالت عادی · دقیقه‌ی آخر · پایان وقت و شمارش منفی</p>
 
-<p align="center"><img src="docs/control.png" width="300" alt="پنجره‌ی کنترل"></p>
+<p align="center"><img src="docs/control.png" width="300" alt="پنجره‌ی کنترل"> <img src="docs/settings.png" width="560" alt="تنظیمات پیشرفته"></p>
 
 ## داستان این برنامه
 
@@ -46,6 +46,8 @@
 - کنترل از سیستم دیگر در شبکه، فقط با یک پوشه‌ی اشتراکی ویندوز (SMB)؛ بدون پورت، سرور یا تنظیم فایروال
 - کلیدهای میانبر روی سیستم ارائه‌دهنده، به‌عنوان پشتیبان
 - یک فایل اجرایی، بدون نیاز به نصب
+- کرنومتر (شمارش رو به بالا)
+- تنظیمات پیشرفته (منوی پنجره‌ی کنترل): اندازه، نسبت، فاصله از لبه‌ها، گردی گوشه‌ها، حاشیه، پررنگی، فونت، شکل نمایش زمان و نمایشگر تایمر؛ رنگ‌ها؛ تا سه مرحله‌ی هشدار (بر حسب دقیقه یا درصد زمان) و پایان وقت، هر کدام با رنگ و پالس (چشمک یا کم‌رنگ و پررنگ شدن)؛ و تغییر کلیدهای میانبر. پیش‌فرض‌ها همان ظاهر نسخه‌ی ۱ است
 - رابط فارسی و انگلیسی؛ زبان از ویندوز یا صفحه‌کلید فارسی تشخیص داده می‌شود و با گزینه‌ی English / فارسی در منو عوض می‌شود
 
 ## پیش‌نیاز
@@ -62,7 +64,9 @@
 
 اگر سیستم دومی ندارید، فقط مرحله‌ی ۳ کافی است و تایمر با کلیدهای میانبر کنترل می‌شود.
 
-انتخاب زبان در فایل `settings.ini` کنار برنامه ذخیره می‌شود. چون هر دو سیستم همین فایل را از یک پوشه اجرا می‌کنند، زبان هر دو با هم عوض می‌شود.
+زبان و تنظیمات پیشرفته در فایل `settings.ini` کنار برنامه ذخیره می‌شوند. چون هر دو سیستم همین فایل را از یک پوشه اجرا می‌کنند، تنظیمات بین آن‌ها مشترک است: تغییر تنظیمات در پنجره‌ی کنترل با زدن «اعمال» ظرف یک ثانیه روی تایمر دیده می‌شود. برای بردن همین ظاهر به سیستم دیگر، `settings.ini` را کنار برنامه کپی کنید. «بازگشت به پیش‌فرض» ظاهر نسخه‌ی ۱ را برمی‌گرداند.
+
+هر دو سیستم باید یک نسخه از برنامه را اجرا کنند؛ نسخه‌ی ۲ با نسخه‌ی ۱ کار نمی‌کند. اگر تایمر قدیمی باشد، پنجره‌ی کنترل پیغام می‌دهد.
 
 ### روال هر ارائه
 
@@ -73,6 +77,8 @@
 اگر ارتباط شبکه قطع شود، تایمر روی سیستم ارائه‌دهنده به شمارش ادامه می‌دهد و پنجره‌ی کنترل پس از وصل شدن دوباره خودش برمی‌گردد.
 
 ### کلیدهای میانبر (روی سیستم ارائه‌دهنده)
+
+کلیدهای پیش‌فرض؛ در «تنظیمات پیشرفته» قابل تغییرند.
 
 | کلید | کار |
 |---|---|
@@ -134,7 +140,7 @@ A silent, minimal countdown timer that stays on top of a PowerPoint slide show a
 
 <p align="center"><img src="docs/timer.gif" width="800" alt="The timer in a corner of the slide show: white in the last minute, red with a negative count when time is up"></p>
 
-<p align="center"><img src="docs/control-en.png" width="300" alt="The control window"></p>
+<p align="center"><img src="docs/control-en.png" width="300" alt="The control window"> <img src="docs/settings-en.png" width="560" alt="Advanced settings"></p>
 
 ## The story
 
@@ -161,6 +167,8 @@ It was used throughout the conference and worked without problems.
 - Remote control over a plain Windows shared folder (SMB): no ports, server or firewall setup
 - Keyboard shortcuts on the presentation computer as a backup
 - A single executable, nothing to install
+- Stopwatch (counts up)
+- Advanced settings (control window menu): size, ratio, distance from the edges, rounded corners, border, opacity, font, time format and which display; colors; up to three warning stages (in minutes or percent of the length) and time-up, each with its own colors and pulse (blink or fade); and your own hotkeys. The defaults look exactly like version 1
 - English and Persian interface: chosen from Windows (or an installed Persian keyboard) and switched with the English / فارسی menu item
 
 ## Requirements
@@ -177,7 +185,9 @@ It was used throughout the conference and worked without problems.
 
 Without a second computer, step 3 is enough; use the keyboard shortcuts.
 
-The language choice is saved in `settings.ini` next to the program. Both computers run the file from the same folder, so they share the setting.
+The language and the advanced settings are saved in `settings.ini` next to the program. Both computers run the file from the same folder, so they share it: after **Apply** in the control window, the timer shows the change within a second. To carry the same look to another computer, copy `settings.ini` next to the program there. **Reset to defaults** brings back the version 1 look.
+
+Both computers must run the same version; version 2 does not work with version 1. The control window says so if the timer is older.
 
 ### For each talk
 
@@ -188,6 +198,8 @@ While the timer runs, the length buttons and Reset are locked so a stray click c
 If the network drops, the timer keeps counting on the presentation computer and the control window reconnects by itself.
 
 ### Keyboard shortcuts (presentation computer)
+
+The defaults; change them in Advanced settings.
 
 | Keys | Action |
 |---|---|
