@@ -46,6 +46,7 @@
 - کنترل از سیستم دیگر در شبکه، فقط با یک پوشه‌ی اشتراکی ویندوز (SMB)؛ بدون پورت، سرور یا تنظیم فایروال
 - کلیدهای میانبر روی سیستم ارائه‌دهنده، به‌عنوان پشتیبان
 - یک فایل اجرایی، بدون نیاز به نصب
+- رابط فارسی و انگلیسی؛ زبان از ویندوز یا صفحه‌کلید فارسی تشخیص داده می‌شود و با گزینه‌ی English / فارسی در منو عوض می‌شود
 
 ## پیش‌نیاز
 
@@ -60,6 +61,8 @@
 4. روی سیستم کنترل‌کننده **همان فایل را از پوشه‌ی شبکه** اجرا کنید و **«پنجره‌ی کنترل»** را بزنید. فایل را روی سیستم کنترل‌کننده کپی نکنید؛ ارتباط دو سیستم از طریق پوشه‌ی `remote` کنار همین فایل است.
 
 اگر سیستم دومی ندارید، فقط مرحله‌ی ۳ کافی است و تایمر با کلیدهای میانبر کنترل می‌شود.
+
+انتخاب زبان در فایل `settings.ini` کنار برنامه ذخیره می‌شود. چون هر دو سیستم همین فایل را از یک پوشه اجرا می‌کنند، زبان هر دو با هم عوض می‌شود.
 
 ### روال هر ارائه
 
@@ -131,6 +134,8 @@ A silent, minimal countdown timer that stays on top of a PowerPoint slide show a
 
 <p align="center"><img src="docs/timer.gif" width="800" alt="The timer in a corner of the slide show: white in the last minute, red with a negative count when time is up"></p>
 
+<p align="center"><img src="docs/control-en.png" width="300" alt="The control window"></p>
+
 ## The story
 
 This program was made for the **29th National and 10th International Conference on Environmental Health**, held in Bushehr, Iran, on 15–17 December 2026 (24–26 Azar 1405).
@@ -156,6 +161,7 @@ It was used throughout the conference and worked without problems.
 - Remote control over a plain Windows shared folder (SMB): no ports, server or firewall setup
 - Keyboard shortcuts on the presentation computer as a backup
 - A single executable, nothing to install
+- English and Persian interface: chosen from Windows (or an installed Persian keyboard) and switched with the English / فارسی menu item
 
 ## Requirements
 
@@ -166,10 +172,12 @@ It was used throughout the conference and worked without problems.
 
 1. Download `SlideTimer.exe` from [Releases](../../releases).
 2. Put it in a folder on the **presentation computer** and share that folder with the **control computer**. The control computer needs write access to it.
-3. On the presentation computer, run it and choose **«تایمر»** (Timer).
-4. On the control computer, run **the same file from the network share** and choose **«پنجره‌ی کنترل»** (Control window). Do not copy it to the control computer: the two sides talk through the `remote` folder next to the file.
+3. On the presentation computer, run it and choose **Timer**.
+4. On the control computer, run **the same file from the network share** and choose **Control window**. Do not copy it to the control computer: the two sides talk through the `remote` folder next to the file.
 
 Without a second computer, step 3 is enough; use the keyboard shortcuts.
+
+The language choice is saved in `settings.ini` next to the program. Both computers run the file from the same folder, so they share the setting.
 
 ### For each talk
 

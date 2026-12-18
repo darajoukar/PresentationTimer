@@ -11,6 +11,7 @@ Silent countdown overlay on top of PowerPoint slide shows, controlled from a sec
 
 - Build: `powershell -NoProfile -ExecutionPolicy Bypass -File source\build.ps1` (writes `SlideTimer.exe` to the repo root; it is gitignored).
 - Self-test: `(Start-Process .\SlideTimer.exe -ArgumentList test -Wait -PassThru).ExitCode` must be `0`. It covers only time formatting and state logic in `Program.SelfTest`.
+- All user-visible text is in `source/Strings.cs` with Persian and English. Language: `language=fa|en` in `settings.ini` next to the exe, else Persian if Windows UI is Persian or a Persian keyboard is installed (the developer machine is en-US UI with a Persian keyboard). Switching saves the file and calls `Application.Restart`.
 - A new `.cs` file or embedded resource must be added to the `csc` line in `build.ps1`.
 - `build.ps1` sets the PE flag `IMAGE_FILE_NET_RUN_FROM_SWAP` so the control window survives network loss when run from the share. Keep it.
 
@@ -34,6 +35,8 @@ Silent countdown overlay on top of PowerPoint slide shows, controlled from a sec
 - `\\localhost\D$\PresentationTimer` stands in for the network share when testing the control window.
 - `Icon.ToBitmap` breaks on the PNG-compressed entries in `timer.ico`; use the embedded `timer.png`.
 - `PrintWindow` captures RTL dialogs mirrored; check them with a screen capture.
+- UI tests: click buttons with `BM_CLICK` posted to the control's handle (UI Automation gives it). Menu-strip items are invisible to UI Automation; press them through MSAA (`AccessibleObjectFromWindow` on the menu strip, `accDoDefaultAction`), from a separate process for items that open a modal dialog. The About dialog is a child of the main window in the UIA tree. Do not use real mouse clicks: the window may not come to the front and the click lands in another app.
+- PowerShell 5.1 reads a `.ps1` without BOM as ANSI, which breaks Persian strings in test scripts.
 - A 30–60 s delay on first start on offline machines is Windows Defender/SmartScreen waiting for a cloud lookup, not the app.
 
 ## Privacy and releases

@@ -36,7 +36,7 @@ public class SlideControl : Form
     {
         _folder = folder;
         Icon = Program.LoadIcon();
-        Text = "کنترل تایمر";
+        Text = Strings.ControlTitle;
         Font = new Font("Segoe UI", 11f);
         AutoScaleDimensions = new SizeF(96f, 96f);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -54,50 +54,64 @@ public class SlideControl : Form
         Controls.Add(grid);
 
         MenuStrip menu = new MenuStrip();
-        menu.RightToLeft = RightToLeft.Yes;
-        menu.Items.Add("درباره برنامه", null, delegate { ShowAbout(); });
+        menu.RightToLeft = Strings.Rtl;
+        menu.Items.Add(Strings.About, null, delegate { ShowAbout(); });
+        menu.Items.Add(Strings.OtherLanguage, null, delegate { Program.SwitchLanguage(this); });
         Controls.Add(menu);
         MainMenuStrip = menu;
 
         _time.Font = new Font("Segoe UI Semibold", 44f);
         _time.TextAlign = ContentAlignment.MiddleCenter;
         _state.TextAlign = ContentAlignment.MiddleCenter;
-        _state.RightToLeft = RightToLeft.Yes;
+        _state.RightToLeft = Strings.Rtl;
         Place(grid, _time, 0, 0, 6);
         Place(grid, _state, 1, 0, 6);
 
         for (int i = 0; i < 3; i++)
         {
-            string minutes = ((i + 1) * 5).ToString();
-            _minutes[i] = Choice(minutes + " دقیقه", minutes);
-            Place(grid, _minutes[i], 2, 4 - i * 2, 2);
+            int minutes = (i + 1) * 5;
+            _minutes[i] = Choice(Strings.Minutes(minutes), minutes.ToString());
+            Place(grid, _minutes[i], 2, Column(i * 2, 2), 2);
         }
 
-        _custom = Choice("زمان دلخواه (دقیقه)", null);
+        _custom = Choice(Strings.Custom, null);
         _custom.Click += delegate { SendCustomMinutes(); };
-        Place(grid, _custom, 3, 2, 4);
+        Place(grid, _custom, 3, Column(0, 4), 4);
 
         _customMinutes.Minimum = 1;
         _customMinutes.Maximum = SlideTimer.MaxMinutes;
         _customMinutes.Value = 20;
         _customMinutes.TextAlign = HorizontalAlignment.Center;
-        _customMinutes.Font = new Font(Font.FontFamily, 15f);
-        _customMinutes.AccessibleName = "تعداد دقیقه‌ی دلخواه";
+        _customMinutes.AccessibleName = Strings.CustomMinutes;
         _customMinutes.KeyPress += OnCustomKeyPress;
-        Place(grid, _customMinutes, 3, 0, 2);
-        _customMinutes.Dock = DockStyle.None;
-        _customMinutes.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+        // A number box is always as tall as its font, so a frame as tall as the buttons gives it padding.
+        Panel frame = new Panel();
+        frame.BackColor = SystemColors.Window;
+        frame.Paint += delegate(object sender, PaintEventArgs e)
+        {
+            ControlPaint.DrawBorder(e.Graphics, frame.ClientRectangle, SystemColors.ControlDark, ButtonBorderStyle.Solid);
+        };
+        frame.Layout += delegate
+        {
+            _customMinutes.SetBounds(2, (frame.Height - _customMinutes.Height) / 2, frame.Width - 4, 0, BoundsSpecified.Location | BoundsSpecified.Width);
+            frame.Invalidate();
+        };
+        frame.Click += delegate { _customMinutes.Focus(); };
+        _customMinutes.BorderStyle = BorderStyle.None;
+        _customMinutes.EnabledChanged += delegate { frame.BackColor = _customMinutes.Enabled ? SystemColors.Window : SystemColors.Control; };
+        frame.Controls.Add(_customMinutes);
+        Place(grid, frame, 3, Column(4, 2), 2);
 
         _run.Font = new Font(Font.FontFamily, 14f, FontStyle.Bold);
         _run.Click += delegate { Send(State == "running" ? "pause" : "start"); };
         Place(grid, _run, 4, 0, 6);
 
-        _reset.Text = "ریست تایمر";
+        _reset.Text = Strings.Reset;
         _reset.Click += delegate { Send("reset"); };
         Place(grid, _reset, 5, 0, 6);
 
-        // Same numbering as the timer: 0 top right, 1 top left, 2 bottom left, 3 bottom right.
-        string[] names = { "بالا راست", "بالا چپ", "پایین چپ", "پایین راست" };
+        // Placed by screen position in both languages, so not mirrored.
+        string[] names = Strings.Corners;
         for (int i = 0; i < 4; i++)
         {
             _corners[i] = Choice(names[i], "corner" + i);
@@ -105,11 +119,11 @@ public class SlideControl : Form
         }
 
         _show.Click += delegate { Send(IsShown ? "hide" : "show"); };
-        Place(grid, _show, 8, 3, 3);
+        Place(grid, _show, 8, Column(0, 3), 3);
 
-        _quit.Text = "بستن تایمر";
+        _quit.Text = Strings.Quit;
         _quit.Click += delegate { ConfirmQuit(); };
-        Place(grid, _quit, 8, 0, 3);
+        Place(grid, _quit, 8, Column(3, 3), 3);
 
         _tick.Interval = 150;
         _tick.Tick += delegate { RefreshWindow(); };
@@ -124,6 +138,9 @@ public class SlideControl : Form
         get { return _status != null && _clock.ElapsedMilliseconds - Interlocked.Read(ref _lastAlive) < TimeoutMs; }
     }
 
+    // Grid column in reading order: from the right in Persian, from the left in English.
+    private static int Column(int column, int span) { return Strings.Persian ? 6 - column - span : column; }
+
     private static void Place(TableLayoutPanel grid, Control control, int row, int column, int span)
     {
         control.Dock = DockStyle.Fill;
@@ -136,7 +153,7 @@ public class SlideControl : Form
     {
         RadioButton button = new RadioButton();
         button.Text = text;
-        button.RightToLeft = RightToLeft.Yes;
+        button.RightToLeft = Strings.Rtl;
         button.Appearance = Appearance.Button;
         button.AutoCheck = false; // pressed only once the timer reports the change
         button.TextAlign = ContentAlignment.MiddleCenter;
@@ -163,9 +180,9 @@ public class SlideControl : Form
     private void ConfirmQuit()
     {
         DialogResult answer = MessageBox.Show(this,
-            "تایمر بسته شود؟ اجرای دوباره فقط از روی سیستم ارائه‌دهنده ممکن است.", Text,
+            Strings.QuitConfirm, Text,
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2,
-            MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
+            Strings.Persian ? MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign : 0);
         if (answer == DialogResult.Yes) Send("quit");
     }
 
@@ -255,11 +272,11 @@ public class SlideControl : Form
         _time.ForeColor = warning ? Color.Black : Color.White;
 
         bool problem = !connected || _sendFailed;
-        _state.Text = !connected ? "ارتباط با تایمر قطع است"
-            : _sendFailed ? "دستور ارسال نشد؛ دوباره بزن"
-            : running ? (overtime ? "وقت تمام شده؛ شمارش منفی" : "در حال اجرا")
-            : state == "paused" ? "متوقف"
-            : "آماده‌ی شروع";
+        _state.Text = !connected ? Strings.Disconnected
+            : _sendFailed ? Strings.SendFailed
+            : running ? (overtime ? Strings.Overtime : Strings.Running)
+            : state == "paused" ? Strings.Paused
+            : Strings.Ready;
         _state.BackColor = problem ? Color.Firebrick : SystemColors.Control;
         _state.ForeColor = problem ? Color.White : SystemColors.ControlText;
 
@@ -271,8 +288,8 @@ public class SlideControl : Form
         _show.Enabled = connected;
         _quit.Enabled = connected;
 
-        _run.Text = running ? "توقف" : state == "paused" ? "ادامه" : "شروع";
-        _show.Text = connected && !IsShown ? "نمایش تایمر" : "مخفی کردن";
+        _run.Text = running ? Strings.Pause : state == "paused" ? Strings.Resume : Strings.Start;
+        _show.Text = connected && !IsShown ? Strings.Show : Strings.Hide;
         bool preset = false;
         for (int i = 0; i < 3; i++)
         {

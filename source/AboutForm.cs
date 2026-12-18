@@ -8,7 +8,7 @@ public class AboutForm : Form
 {
     public AboutForm()
     {
-        Text = "درباره برنامه";
+        Text = Strings.About;
         Font = new Font("Segoe UI", 10.5f);
         AutoScaleDimensions = new SizeF(96f, 96f);
         AutoScaleMode = AutoScaleMode.Dpi;
@@ -29,8 +29,9 @@ public class AboutForm : Form
         PictureBox logo = Picture(Program.LoadImage("timer.png"), 64);
         logo.Margin = new Padding(3, 3, 3, 10);
         Add(layout, logo);
-        Add(layout, Line("تایمر ارائه", 17f, FontStyle.Bold, Color.Black, 0));
-        Add(layout, Line("Presentation Timer · v" + typeof(Program).Assembly.GetName().Version.ToString(3), 10f, FontStyle.Regular, Color.DimGray, 14));
+        string version = "v" + typeof(Program).Assembly.GetName().Version.ToString(3);
+        Add(layout, Line(Strings.AppName, 17f, FontStyle.Bold, Color.Black, 0));
+        Add(layout, Line(Strings.Persian ? "Presentation Timer · " + version : version, 10f, FontStyle.Regular, Color.DimGray, 14));
 
         Panel rule = new Panel();
         rule.Height = 1;
@@ -39,8 +40,12 @@ public class AboutForm : Form
         rule.Margin = new Padding(0, 0, 0, 14);
         layout.Controls.Add(rule);
 
-        Add(layout, Line("طراحی و برنامه‌نویسی: دارا جوکار", 11f, FontStyle.Regular, Color.Black, 0));
-        Add(layout, Line("Designed and developed by Dara Joukar", 10f, FontStyle.Regular, Color.DimGray, 18));
+        if (Strings.Persian)
+        {
+            Add(layout, Line("طراحی و برنامه‌نویسی: دارا جوکار", 11f, FontStyle.Regular, Color.Black, 0));
+            Add(layout, Line("Designed and developed by Dara Joukar", 10f, FontStyle.Regular, Color.DimGray, 18));
+        }
+        else Add(layout, Line("Designed and developed by Dara Joukar", 11f, FontStyle.Regular, Color.Black, 18));
 
         FlowLayoutPanel github = new FlowLayoutPanel();
         github.AutoSize = true;
@@ -62,7 +67,7 @@ public class AboutForm : Form
         Add(layout, github);
 
         Button close = new Button();
-        close.Text = "بستن";
+        close.Text = Strings.Close;
         close.Size = new Size(110, 34);
         close.DialogResult = DialogResult.OK;
         close.BackColor = SystemColors.Control;
@@ -112,7 +117,7 @@ public class AboutForm : Form
         catch (Exception ex)
         {
             if (!(ex is System.ComponentModel.Win32Exception)) throw;
-            MessageBox.Show(this, "مرورگر باز نشد. آدرس:\n" + Program.RepositoryUrl, Text);
+            MessageBox.Show(this, Strings.BrowserFailed + Program.RepositoryUrl, Text);
         }
     }
 }

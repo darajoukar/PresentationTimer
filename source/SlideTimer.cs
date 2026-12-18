@@ -105,7 +105,7 @@ public class SlideTimer : Form
                 failed.Add("Ctrl+Alt+" + HotKeys[i].ToString().Replace("D1", "1").Replace("D2", "2").Replace("D3", "3"));
         }
         if (failed.Count > 0)
-            MessageBox.Show("این کلیدها را برنامه‌ی دیگری گرفته و کار نمی‌کنند:\n" + string.Join("\n", failed.ToArray()), Text);
+            MessageBox.Show(Strings.HotKeysTaken + string.Join("\n", failed.ToArray()), Text);
         RefreshTimer();
     }
 
@@ -134,7 +134,7 @@ public class SlideTimer : Form
         catch (Exception ex)
         {
             if (!IsFileError(ex)) throw;
-            MessageBox.Show("کنترل از راه دور کار نمی‌کند، ولی کلیدهای میانبر فعال‌اند:\n" + ex.Message, Text);
+            MessageBox.Show(Strings.RemoteFailed + ex.Message, Text);
         }
     }
 
@@ -297,7 +297,7 @@ public class SlideTimer : Form
         {
             if (!isFirst)
             {
-                MessageBox.Show("تایمر از قبل باز است.", "SlideTimer");
+                MessageBox.Show(Strings.AlreadyRunning, "SlideTimer");
                 return;
             }
             SetThreadDpiAwarenessContext(new IntPtr(-4)); // per-monitor v2: real pixels on mixed-scale displays
