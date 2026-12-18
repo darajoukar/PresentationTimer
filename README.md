@@ -89,6 +89,8 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 خروجی `SlideTimer.exe` در پوشه‌ی اصلی ساخته می‌شود.
 
+فایل اجرایی بخش Releases هم با [GitHub Actions](../../actions) روی سرورهای گیت‌هاب از روی همین کد ساخته می‌شود.
+
 ## تقدیم
 
 تقدیم به **پروفسور سینا دوبرادران** و **تیم اجرایی همایش**، به پاس تمام زحمات و تلاش‌های شبانه‌روزی برای برگزاری همایش.
@@ -185,6 +187,8 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 ```
 
 This writes `SlideTimer.exe` to the repository root.
+
+The executable in Releases is built from this source by [GitHub Actions](../../actions) on GitHub's servers.
 
 ## Dedication
 
