@@ -175,6 +175,14 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 منتشرشده با مجوز [MIT](LICENSE). برای گزارش مشکل یا پیشنهاد، از بخش [Issues](../../issues) استفاده کنید.
 
+## آخرین نسخه: ۲.۱.۰
+
+- **کنترل با مرورگر:** کنترل تایمر و تنظیمات پیشرفته از گوشی، تبلت یا هر سیستم دیگر در همان شبکه، با اسکن QR code ([راهنما](#کنترل-با-مرورگر))
+- **وضعیت فایروال ویندوز** در تنظیمات، با دکمه‌ی درخواست اجازه
+- **رفع اشکال:** کلید میانبر حذف‌شده دیگر بعد از «اعمال» به پیش‌فرض برنمی‌گردد.
+
+[دانلود و توضیحات کامل نسخه‌ی ۲.۱.۰](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.1.0) · [همه‌ی نسخه‌ها](../../releases)
+
 </div>
 
 ---
@@ -351,3 +359,11 @@ Dedicated to **Professor Sina Dobaradaran** and **the conference's executive tea
 Designed and developed by **Dara Joukar**.
 
 Released under the [MIT License](LICENSE). Report problems or suggest ideas in [Issues](../../issues).
+
+## Latest release: 2.1.0
+
+- **Browser control:** control the timer and its advanced settings from a phone, tablet or any other computer on the same network by scanning a QR code ([guide](#browser-control))
+- **Windows Firewall status** in the settings, with a button to ask for permission
+- **Fixed:** a removed hotkey no longer comes back as the default after **Apply**.
+
+[Download and full notes for 2.1.0](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.1.0) · [All releases](../../releases)

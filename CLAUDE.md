@@ -55,7 +55,7 @@ Silent countdown overlay on top of PowerPoint slide shows, controlled from a sec
 ## Privacy and releases
 
 - The author's email must not appear in the app, the repo or the exe metadata. Commits use the GitHub noreply address set in this clone's git config.
-- Release: bump `AssemblyVersion` in `Program.cs`, push tag `vX.Y.Z`. The workflow builds and attaches the exe to a draft release; the user writes the notes and publishes it.
+- Release: bump `AssemblyVersion` in `Program.cs`, push tag `vX.Y.Z`. The workflow builds and attaches the exe to a draft release; the user writes the notes and publishes it. Update the "Latest release" section at the end of both README parts.
 - A SignPath Foundation application was submitted on 2026-12-18. If approved, signing goes into `.github/workflows/build.yml`, and README needs a "Code signing policy" section with SignPath's exact attribution line.
 
 ## Definition of done
