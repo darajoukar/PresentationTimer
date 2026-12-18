@@ -101,6 +101,55 @@ public static class TimerView
         return new Rectangle(x, y, width, height);
     }
 
+    // The part of the length that is left; all of it when time is up, so the end is plain without the color.
+    public static double Fraction(long remainingMs, long durationMs)
+    {
+        if (remainingMs <= 0 || durationMs <= 0) return 1;
+        return Math.Min(1, remainingMs / (double)durationMs);
+    }
+
+    public static double SampleFraction(Settings settings, int level, long inLevelMs)
+    {
+        return level == 0 ? 0.7 : Fraction(SampleMs(settings, level, inLevelMs), SampleTotalMs);
+    }
+
+    // The whole bar, centered on its edge of the monitor.
+    public static Rectangle PlaceBar(Rectangle monitor, Settings settings)
+    {
+        int thick = Math.Max(1, (int)Math.Round(monitor.Height * settings.BarSize / 100));
+        bool upright = settings.BarUpright;
+        int length = (int)Math.Round((upright ? monitor.Height : monitor.Width) * settings.BarLength / 100);
+        if (upright)
+            return new Rectangle(settings.BarEdge == "left" ? monitor.Left : monitor.Right - thick, monitor.Top + (monitor.Height - length) / 2, thick, length);
+        return new Rectangle(monitor.Left + (monitor.Width - length) / 2, settings.BarEdge == "top" ? monitor.Top : monitor.Bottom - thick, length, thick);
+    }
+
+    // The remaining part: it shrinks toward the bottom, or toward the side where reading starts.
+    public static Rectangle BarFill(Rectangle bar, Settings settings, double fraction)
+    {
+        if (settings.BarUpright)
+        {
+            int height = (int)Math.Ceiling(bar.Height * fraction);
+            return new Rectangle(bar.X, bar.Bottom - height, bar.Width, height);
+        }
+        int width = (int)Math.Ceiling(bar.Width * fraction);
+        return new Rectangle(Strings.Persian ? bar.Right - width : bar.X, bar.Y, width, bar.Height);
+    }
+
+    public static void DrawBar(Graphics g, Rectangle bar, Rectangle fill, Settings settings, int level, float alpha)
+    {
+        int a = (int)(255 * alpha);
+        using (Brush track = new SolidBrush(Color.FromArgb(a, settings.Color("bar_track"))))
+        using (Brush left = new SolidBrush(Color.FromArgb(a, settings.BarColor(level))))
+        {
+            Region old = g.Clip;
+            g.ExcludeClip(fill);
+            g.FillRectangle(track, bar);
+            g.Clip = old;
+            g.FillRectangle(left, fill);
+        }
+    }
+
     public static GraphicsPath Shape(RectangleF box, Settings settings)
     {
         GraphicsPath path = new GraphicsPath();
@@ -114,13 +163,15 @@ public static class TimerView
         return path;
     }
 
-    // The top right corner of a slide three times the area's height, so the box is big enough to judge.
+    // The top right corner of a slide three times the area's height, so the box is big enough to judge;
+    // with the progress bar, the whole slide.
     // inLevelMs animates the countdown and the pulse.
     public static void DrawPreview(Graphics g, Rectangle area, Settings settings, int level, long inLevelMs)
     {
-        int height = area.Height * 3;
+        int height = settings.ShowsBar ? Math.Min(area.Height, area.Width * 9 / 16) : area.Height * 3;
         int width = height * 16 / 9;
         Rectangle slide = new Rectangle(area.Right - width, area.Top, width, height);
+        if (settings.ShowsBar) area = slide = new Rectangle(area.Left + (area.Width - width) / 2, area.Top + (area.Height - height) / 2, width, height);
         using (Brush back = new LinearGradientBrush(slide, Color.FromArgb(240, 244, 250), Color.FromArgb(200, 212, 230), 90f))
             g.FillRectangle(back, area);
         using (Brush line = new SolidBrush(Color.FromArgb(150, 160, 180)))
@@ -135,7 +186,12 @@ public static class TimerView
         float opacity = level == 0 ? QuietOpacity(settings, inLevelMs) : settings.Opacity * PulseAlpha(stage, inLevelMs);
         Rectangle box = Place(slide, settings, 0);
         g.SetClip(area);
-        Draw(g, box, settings, stage, FormatTime(SampleMs(settings, level, inLevelMs), settings.Format), opacity);
+        if (settings.ShowsBar)
+        {
+            Rectangle bar = PlaceBar(slide, settings);
+            DrawBar(g, bar, BarFill(bar, settings, SampleFraction(settings, level, inLevelMs)), settings, level, opacity);
+        }
+        if (settings.ShowsBox) Draw(g, box, settings, stage, FormatTime(SampleMs(settings, level, inLevelMs), settings.Format), opacity);
         g.ResetClip();
     }
 

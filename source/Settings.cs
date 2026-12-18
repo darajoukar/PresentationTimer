@@ -31,6 +31,8 @@ public class Settings
         { "key_5min", "Ctrl+Alt+1" }, { "key_10min", "Ctrl+Alt+2" }, { "key_15min", "Ctrl+Alt+3" }, { "key_start", "Ctrl+Alt+S" },
         { "key_reset", "Ctrl+Alt+R" }, { "key_corner", "Ctrl+Alt+C" }, { "key_hide", "Ctrl+Alt+H" }, { "key_quit", "Ctrl+Alt+Q" },
         { "key_plus", "Ctrl+Alt+Up" }, { "key_minus", "Ctrl+Alt+Down" },
+        { "display", "box" }, { "bar_edge", "bottom" }, { "bar_size", "1" }, { "bar_length", "100" }, { "bar_track", "#404040" },
+        { "bar_normal", "#2E9BE6" }, { "bar_stage1", "#FF8C00" }, { "bar_stage2", "#FFD400" }, { "bar_stage3", "#FFB000" }, { "bar_overtime", "#E00000" },
         { "web", "0" }, { "web_port", "8080" }, { "web_key", "" },
     };
 
@@ -162,11 +164,21 @@ public class Settings
     public string Format { get { return Choice("format", "mmss", "hmmss", "m"); } }
     public string Monitor { get { return Get("monitor"); } }
 
+    public bool ShowsBar { get { return Choice("display", "box", "bar", "both") != "box"; } }
+    public bool ShowsBox { get { return Choice("display", "box", "bar", "both") != "bar"; } }
+    public string BarEdge { get { return Choice("bar_edge", "top", "bottom", "left", "right"); } }
+    public bool BarUpright { get { return BarEdge == "left" || BarEdge == "right"; } }
+    public float BarSize { get { return Number("bar_size", 0.3f, 5); } }
+    public float BarLength { get { return Number("bar_length", 20, 100); } }
+    public Color BarColor(int level) { return Color("bar_" + LevelKey(level)); }
+
+    // 1..StageCount are warnings, 0 is normal, StageCount + 1 is overtime.
+    public static string LevelKey(int level) { return level == 0 ? "normal" : level > StageCount ? "overtime" : "stage" + level; }
+
     public Stage GetStage(int index)
     {
-        // index 1..StageCount are warnings, 0 is normal, StageCount + 1 is overtime.
         Stage stage = new Stage();
-        string name = index == 0 ? "normal" : index > StageCount ? "overtime" : "stage" + index;
+        string name = LevelKey(index);
         stage.Enabled = index == 0 || index > StageCount || Flag(name + "_on");
         stage.Fore = Color(name + "_fg");
         stage.Back = Color(name + "_bg");

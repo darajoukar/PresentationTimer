@@ -9,7 +9,7 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Slide Timer")]
 [assembly: AssemblyCompany("Dara Joukar")]
 [assembly: AssemblyCopyright("Dara Joukar")]
-[assembly: AssemblyVersion("2.2.0.0")]
+[assembly: AssemblyVersion("2.3.0.0")]
 
 // Usage: SlideTimer.exe [timer [minutes] | control | test]; with no arguments it asks.
 public static class Program
@@ -123,6 +123,10 @@ public static class Program
         bool[,] qr = QrCode.Encode("http://192.168.1.20:8080/?k=abcdefghijkmnpqrst2");
         int qrHash = 0; // of a code checked with a real QR reader
         foreach (bool dark in qr) qrHash = unchecked(qrHash * 31 + (dark ? 1 : 0));
+        Rectangle screen = new Rectangle(100, 0, 1920, 1080);
+        Settings bar = Settings.Parse(new[] { "display=bar", "bar_edge=left", "bar_size=2", "bar_length=50" });
+        Settings badBar = Settings.Parse(new[] { "display=x", "bar_edge=x", "bar_size=9" });
+        int filled = TimerView.BarFill(new Rectangle(0, 0, 200, 10), d, 0.25).Width;
         Settings dim = Settings.Parse(new[] { "dim_on=1", "dim=25", "opacity=85" });
         string[] good = { "1", "ready", "10:00", "0", "10", "0", "1", SlideTimer.ProtocolVersion, "down", "0", "", Version, "2", "1", "Online", "7" };
         string[] old = { "1", "ready", "10:00", "0", "10", "0", "1", "2", "down" };
@@ -184,6 +188,10 @@ public static class Program
             && HttpCall.Parse("DELETE / HTTP/1.1") == null && HttpCall.Parse("nonsense") == null
             && HttpCall.Parse("POST /cmd HTTP/1.1\r\nContent-Length: -5") == null
             && WebServer.SameText("abc", "abc") && !WebServer.SameText("abd", "abc") && !WebServer.SameText("ab", "abc") && !WebServer.SameText("", "")
+            && d.ShowsBox && !d.ShowsBar && !bar.ShowsBox && bar.ShowsBar && badBar.ShowsBox && !badBar.ShowsBar && badBar.BarSize == 1
+            && TimerView.PlaceBar(screen, d) == new Rectangle(100, 1069, 1920, 11) && TimerView.PlaceBar(screen, bar) == new Rectangle(100, 270, 22, 540)
+            && TimerView.BarFill(new Rectangle(0, 0, 22, 540), bar, 0.5) == new Rectangle(0, 270, 22, 270) && filled == 50
+            && TimerView.Fraction(300000, 600000) == 0.5 && TimerView.Fraction(0, 600000) == 1 && TimerView.Fraction(-5, 600000) == 1 && TimerView.Fraction(5, 0) == 1
             && WebServer.CleanName("a|b,c=d ") == "a b c d"
             && WebControl.IsCommand("180") && WebControl.IsCommand("corner3") && !WebControl.IsCommand("181") && !WebControl.IsCommand("0") && !WebControl.IsCommand("format c:")
             && WebControl.Text("a\"<\n") == "\"a\\\"\\u003c\\u000a\""

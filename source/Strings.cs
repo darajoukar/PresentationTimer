@@ -116,6 +116,16 @@ public static class Strings
     public static string SaveSettingsFailed { get { return T("تنظیمات ذخیره نشد:\n", "Could not save the settings:\n"); } }
 
     public static string TabAppearance { get { return T("ظاهر", "Appearance"); } }
+    public static string TabBar { get { return T("نوار پیشرفت", "Progress bar"); } }
+    public static string BarHelp { get { return T("نواری باریک در لبه‌ی اسلاید که با گذشت زمان کوتاه می‌شود و در پایان وقت دوباره پر می‌شود. کرنومتر همیشه با کادر نشان داده می‌شود.", "A thin bar along an edge of the slide that gets shorter as time passes and fills again when time is up. The stopwatch always uses the box."); } }
+    public static string DisplayLabel { get { return T("نمایش تایمر با", "Show the timer as"); } }
+    public static string[] Displays { get { return Persian ? new[] { "کادر", "نوار", "کادر و نوار" } : new[] { "Box", "Bar", "Box and bar" }; } }
+    public static string BarEdge { get { return T("محل نوار", "Bar position"); } }
+    public static string[] Edges { get { return Persian ? new[] { "بالا", "پایین", "چپ", "راست" } : new[] { "Top", "Bottom", "Left", "Right" }; } }
+    public static string BarSize { get { return T("ضخامت (٪ ارتفاع صفحه)", "Thickness (% of screen height)"); } }
+    public static string BarLength { get { return T("طول (٪ لبه‌ی صفحه)", "Length (% of the screen edge)"); } }
+    public static string BarColors { get { return T("رنگ نوار", "Bar colors"); } }
+    public static string BarTrack { get { return T("زمینه‌ی نوار (زمان گذشته)", "Track (time passed)"); } }
     public static string TabStages { get { return T("هشدارها", "Warnings"); } }
     public static string TabHotKeys { get { return T("کلیدهای میانبر", "Hotkeys"); } }
     public static string HeadingBox { get { return T("کادر", "Box"); } }

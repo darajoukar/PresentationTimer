@@ -14,6 +14,8 @@ public class SlideTimer : Form
 {
     public const int MaxMinutes = 180;
     public const string ProtocolVersion = "3";
+    // TOPMOST | TRANSPARENT (click-through) | TOOLWINDOW | LAYERED | NOACTIVATE
+    public const int OverlayStyle = 0x8 | 0x20 | 0x80 | 0x80000 | 0x8000000;
     private const int HeartbeatMs = 1000;
     private const int MinuteMs = 60000;
     private const int DemoStepMs = 2000;
@@ -48,6 +50,7 @@ public class SlideTimer : Form
     private int _corner;
     private string _painted = "";
     private Rectangle _placed;
+    private TimerBar _bar; // null until the settings first ask for it
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rect { public int Left, Top, Right, Bottom; }
@@ -73,7 +76,7 @@ public class SlideTimer : Form
         AutoScaleMode = AutoScaleMode.None;
         ShowInTaskbar = false;
         DoubleBuffered = true;
-        Opacity = _settings.Opacity;
+        Opacity = 0; // set by RefreshTimer before the window first shows
         _tick.Interval = 100;
         _tick.Tick += delegate { ReloadSettings(); RunRemoteCommands(); RunWebCommands(); CheckDemo(); RefreshTimer(); WriteStatus(); };
     }
@@ -85,8 +88,7 @@ public class SlideTimer : Form
         get
         {
             CreateParams cp = base.CreateParams;
-            // TOPMOST | TRANSPARENT (click-through) | TOOLWINDOW | LAYERED | NOACTIVATE
-            cp.ExStyle |= 0x8 | 0x20 | 0x80 | 0x80000 | 0x8000000;
+            cp.ExStyle |= OverlayStyle;
             return cp;
         }
     }
@@ -152,6 +154,7 @@ public class SlideTimer : Form
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         _tick.Stop();
+        if (_bar != null) _bar.Close();
         StopWeb();
         TryDelete(WebFile);
         TryDelete(StatusFile);
@@ -505,12 +508,29 @@ public class SlideTimer : Form
         _tick.Interval = pulsing || (mayDim && sinceFull < TimerView.DimAfterMs + TimerView.DimFadeMs) ? 40 : 100; // smooth enough for a fade
         float full = mayDim ? TimerView.QuietOpacity(_settings, sinceFull) : _settings.Opacity;
         double opacity = Math.Round(full * alpha, 2);
-        if (Opacity != opacity) Opacity = opacity;
+        // The stopwatch has no length to show a part of, so it always uses the box.
+        bool bar = _settings.ShowsBar && (_mode == "down" || _demo != null);
+        double boxOpacity = bar && !_settings.ShowsBox ? 0 : opacity;
+        SetOpacity(this, boxOpacity);
+        if (bar && Visible)
+        {
+            if (_bar == null) _bar = new TimerBar();
+            double fraction = _demo != null ? TimerView.SampleFraction(_settings, level, inLevel) : TimerView.Fraction(RemainingMs, _durationMs);
+            _bar.Display(Handle, MonitorBounds(), _settings, level, fraction, opacity);
+        }
+        else if (_bar != null && _bar.Visible) _bar.Visible = false;
 
         string state = CurrentText + level;
         if (state == _painted) return;
         _painted = state;
         Invalidate();
+    }
+
+    // At exactly 1 Windows Forms stops passing the opacity on, and a layered window keeps its old one or stays invisible.
+    public static void SetOpacity(Form form, double opacity)
+    {
+        opacity = Math.Min(opacity, 0.998); // 254 of 255
+        if (form.Opacity != opacity) form.Opacity = opacity;
     }
 
     private Rectangle MonitorBounds()

@@ -56,7 +56,7 @@ public class SettingsPage
 
 public static class SettingsSchema
 {
-    // Appearance, warnings and hotkeys; the web control tab exists only in the dialog.
+    // Appearance, progress bar, warnings and hotkeys; the web control tab exists only in the dialog.
     public static SettingsPage[] Pages()
     {
         SettingsPage look = new SettingsPage(Strings.TabAppearance)
@@ -104,11 +104,22 @@ public static class SettingsSchema
         }
         Pulse(stages.Heading(Strings.LevelOvertime), "overtime");
 
+        SettingsPage bar = new SettingsPage(Strings.TabBar)
+            .Help(Strings.BarHelp)
+            .Choice(Strings.DisplayLabel, "display", new[] { "box", "bar", "both" }, Strings.Displays)
+            .Choice(Strings.BarEdge, "bar_edge", new[] { "top", "bottom", "left", "right" }, Strings.Edges)
+            .Number(Strings.BarSize, "bar_size", 0.3f, 5, 1)
+            .Number(Strings.BarLength, "bar_length", 20, 100, 0)
+            .Heading(Strings.BarColors);
+        string[] levels = LevelNames();
+        for (int i = 0; i < levels.Length; i++) bar.Color(levels[i], "bar_" + Settings.LevelKey(i));
+        bar.Color(Strings.BarTrack, "bar_track");
+
         SettingsPage keys = new SettingsPage(Strings.TabHotKeys).Help(Strings.HotKeyHelp);
         for (int i = 0; i < Settings.HotKeyActions.Length; i++)
             keys.HotKey(Strings.HotKeyNames[i], "key_" + Settings.HotKeyActions[i]);
 
-        return new[] { look, stages, keys };
+        return new[] { look, bar, stages, keys };
     }
 
     private static void Pulse(SettingsPage page, string name)
