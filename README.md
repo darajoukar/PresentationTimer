@@ -194,14 +194,12 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 منتشرشده با مجوز [MIT](LICENSE). برای گزارش مشکل یا پیشنهاد، از بخش [Issues](../../issues) استفاده کنید.
 
-## آخرین نسخه: ۲.۲.۰
+## آخرین نسخه: ۲.۳.۰
 
-- **کم یا زیاد کردن زمان وسط ارائه** با دکمه‌ها یا کلیدهای +1 و −1 دقیقه
-- **[چک قبل از مراسم](#چک-قبل-از-مراسم)** برای پوشه، تایمر، نمایشگرها و برق، به‌همراه آزمایش رنگ‌ها روی پرده
-- **کم‌رنگ تا زمان هشدار** (اختیاری) و نمایش روشن‌تر آدرس‌های کنترل با مرورگر
-- **رفع اشکال:** با VPN روشن، QR code ممکن بود آدرسی را نشان دهد که روی گوشی باز نمی‌شود.
+- **[نوار پیشرفت](#نوار-پیشرفت)** در لبه‌ی اسلاید، به‌جای کادر یا همراه آن، با انتخاب محل، سایز و رنگ
+- **رفع اشکال:** با پررنگی ۱۰۰٪، تایمر دیده نمی‌شد.
 
-[دانلود و توضیحات کامل نسخه‌ی ۲.۲.۰](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.2.0) · [همه‌ی نسخه‌ها](../../releases)
+[دانلود و توضیحات کامل نسخه‌ی ۲.۳.۰](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.0) · [همه‌ی نسخه‌ها](../../releases)
 
 </div>
 
@@ -399,11 +397,9 @@ Designed and developed by **Dara Joukar**.
 
 Released under the [MIT License](LICENSE). Report problems or suggest ideas in [Issues](../../issues).
 
-## Latest release: 2.2.0
+## Latest release: 2.3.0
 
-- **Change the time during a talk** with the +1 and −1 minute buttons or hotkeys
-- **[Pre-event check](#pre-event-check)** of the folder, the timer, the displays and the power, with a test of the colors on screen
-- **Dim until the warning** (optional), and clearer addresses for browser control
-- **Fixed:** with a VPN on, the QR code could show an address that phones cannot reach.
+- **[Progress bar](#progress-bar)** along an edge of the slide, instead of the box or with it, with its own position, size and colors
+- **Fixed:** with the opacity at 100%, the timer was invisible.
 
-[Download and full notes for 2.2.0](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.2.0) · [All releases](../../releases)
+[Download and full notes for 2.3.0](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.0) · [All releases](../../releases)
