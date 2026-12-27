@@ -8,14 +8,24 @@
 <a href="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml"><img src="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml/badge.svg" alt="Build"></a>
 <a href="https://github.com/darajoukar/PresentationTimer/releases/latest"><img src="https://img.shields.io/github/v/release/darajoukar/PresentationTimer" alt="Release"></a>
 <a href="https://github.com/darajoukar/PresentationTimer/releases"><img src="https://img.shields.io/github/downloads/darajoukar/PresentationTimer/total" alt="Downloads"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/darajoukar/PresentationTimer" alt="License: MIT"></a>
 </p>
 
 تایمر شمارش معکوس بی‌صدا و مینیمال که روی اسلایدشوی پاورپوینت دیده می‌شود و از یک سیستم دیگر در شبکه کنترل می‌شود.
 
-<p align="center"><a href="https://github.com/darajoukar/PresentationTimer/releases/latest/download/SlideTimer.exe"><img src="https://img.shields.io/badge/Download-SlideTimer.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="دانلود SlideTimer.exe"></a></p>
+<p align="center" dir="rtl">
+  <a href="https://github.com/darajoukar/PresentationTimer/releases/latest/download/SlideTimer.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/download-fa-dark.svg"><img src="docs/ui/download-fa-light.svg" alt="دانلود"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/releases-fa-dark.svg"><img src="docs/ui/releases-fa-light.svg" alt="نسخه‌ها"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/report-fa-dark.svg"><img src="docs/ui/report-fa-light.svg" alt="گزارش مشکل"></picture></a>
+  <a href="#presentation-timer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/to-en-dark.svg"><img src="docs/ui/to-en-light.svg" alt="English"></picture></a>
+</p>
 
-[English](#presentation-timer)
+<p align="center" dir="rtl">
+  <a name="chip-winpt-fa"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-winpt-fa-dark.svg"><img src="docs/ui/chip-winpt-fa-light.svg" alt="ویندوز"></picture></a>
+  <a name="chip-ppt-fa"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-ppt-fa-dark.svg"><img src="docs/ui/chip-ppt-fa-light.svg" alt="پاورپوینت"></picture></a>
+  <a name="chip-csharp-fa"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-csharp-fa-dark.svg"><img src="docs/ui/chip-csharp-fa-light.svg" alt="C#"></picture></a>
+  <a name="chip-dotnet-fa"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-dotnet-fa-dark.svg"><img src="docs/ui/chip-dotnet-fa-light.svg" alt=".NET Framework"></picture></a>
+  <a name="chip-lan-fa"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-lan-fa-dark.svg"><img src="docs/ui/chip-lan-fa-light.svg" alt="شبکه‌ی محلی"></picture></a>
+</p>
 
 <p align="center"><img src="docs/timer.gif" width="800" alt="تایمر در گوشه‌ی اسلایدشو: دقیقه‌ی آخر سفید و پایان وقت قرمز با شمارش منفی"></p>
 
@@ -25,7 +35,7 @@
 
 <p align="center"><img src="docs/web.png" width="300" alt="صفحه‌ی کنترل در مرورگر گوشی"><br>کنترل از مرورگر گوشی</p>
 
-## داستان این برنامه
+## <a name="icon-story" id="داستان-این-برنامه"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-story-dark.svg"><img src="docs/ui/icon-story-light.svg" alt=""></picture></a> داستان این برنامه
 
 این برنامه برای **بیست‌ونهمین همایش ملی و دهمین همایش بین‌المللی بهداشت محیط** ساخته شد که ۲۴ تا ۲۶ آذر ۱۴۰۵ در بوشهر برگزار شد.
 
@@ -38,7 +48,7 @@
 
 برنامه در طول همایش استفاده شد و بدون مشکل کار کرد.
 
-## ویژگی‌ها
+## <a name="icon-features" id="ویژگی‌ها"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-features-dark.svg"><img src="docs/ui/icon-features-light.svg" alt=""></picture></a> ویژگی‌ها
 
 - شمارش معکوس سفید روی زمینه‌ی سیاه در گوشه‌ی اسلایدشو، همیشه روی پاورپوینت
 - مدت ۵، ۱۰ یا ۱۵ دقیقه، یا زمان دلخواه از ۱ تا ۱۸۰ دقیقه
@@ -59,12 +69,12 @@
 - تنظیمات پیشرفته (منوی پنجره‌ی کنترل): اندازه، نسبت، فاصله از لبه‌ها، گردی گوشه‌ها، حاشیه، پررنگی، فونت، شکل نمایش زمان و نمایشگر تایمر؛ رنگ‌ها؛ تا سه مرحله‌ی هشدار (بر حسب دقیقه یا درصد زمان) و پایان وقت، هر کدام با رنگ و پالس (چشمک یا کم‌رنگ و پررنگ شدن)؛ و تغییر کلیدهای میانبر. پیش‌فرض‌ها همان ظاهر نسخه‌ی ۱ است
 - رابط فارسی و انگلیسی؛ زبان از ویندوز یا صفحه‌کلید فارسی تشخیص داده می‌شود و با گزینه‌ی English / فارسی در منو عوض می‌شود
 
-## پیش‌نیاز
+## <a name="icon-requirements" id="پیش‌نیاز"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-requirements-dark.svg"><img src="docs/ui/icon-requirements-light.svg" alt=""></picture></a> پیش‌نیاز
 
 - ویندوز ۱۰ یا ۱۱ (‏‎.NET Framework 4‎ که همراه ویندوز است)
 - پاورپوینت
 
-## راه‌اندازی
+## <a name="icon-setup" id="راه‌اندازی"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-setup-dark.svg"><img src="docs/ui/icon-setup-light.svg" alt=""></picture></a> راه‌اندازی
 
 1. فایل `SlideTimer.exe` را از بخش [Releases](../../releases) دانلود کنید.
 2. آن را در یک پوشه روی **سیستم ارائه‌دهنده** بگذارید و پوشه را با **سیستم کنترل‌کننده** به اشتراک بگذارید. سیستم کنترل‌کننده باید اجازه‌ی نوشتن در این پوشه را داشته باشد (بخش [ارتباط تحت شبکه](#ارتباط-تحت-شبکه)).
@@ -113,7 +123,7 @@
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | مخفی / نمایش |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> | بستن تایمر |
 
-## ارتباط تحت شبکه
+## <a name="icon-network" id="ارتباط-تحت-شبکه"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-network-dark.svg"><img src="docs/ui/icon-network-light.svg" alt=""></picture></a> ارتباط تحت شبکه
 
 ### روش کار
 
@@ -151,7 +161,7 @@
 
 هر کسی که اجازه‌ی نوشتن در این پوشه را داشته باشد می‌تواند تایمر را کنترل کند. پوشه را فقط با کاربرِ سیستم کنترل‌کننده به اشتراک بگذارید و بعد از مراسم، اشتراک را بردارید. ارتباط از طریق همان سازوکار امن اشتراک‌گذاری فایل ویندوز است و برنامه هیچ پورتی باز نمی‌کند، مگر اینکه [کنترل با مرورگر](#کنترل-با-مرورگر) را روشن کنید.
 
-## کنترل با مرورگر
+## <a name="icon-browser" id="کنترل-با-مرورگر"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-browser-dark.svg"><img src="docs/ui/icon-browser-light.svg" alt=""></picture></a> کنترل با مرورگر
 
 به‌جای پنجره‌ی کنترل یا هم‌زمان با آن، می‌توانید تایمر را از مرورگر گوشی کنترل کنید. برای این روش، پوشه‌ی اشتراکی لازم نیست.
 
@@ -166,7 +176,7 @@
 
 **اگر باز نشد:** بعضی شبکه‌های وای‌فای (مثلاً وای‌فای مهمان) ارتباط دستگاه‌ها با هم را می‌بندند. برنامه فقط فایروال خود ویندوز را بررسی می‌کند. بعضی آنتی‌ویروس‌ها فایروال جداگانه دارند و فایروال ویندوز را خاموش می‌کنند؛ در این حالت کادر سبز است، ولی ممکن است آنتی‌ویروس جلوی اتصال را بگیرد. `SlideTimer.exe` یا پورت را در تنظیمات همان آنتی‌ویروس روی سیستم ارائه‌دهنده مجاز کنید. اگر پورت را برنامه‌ی دیگری گرفته باشد، زبانه‌ی تنظیمات این را می‌نویسد.
 
-## هشدار ویندوز و امضای دیجیتال
+## <a name="icon-warning" id="هشدار-ویندوز-و-امضای-دیجیتال"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-warning-dark.svg"><img src="docs/ui/icon-warning-light.svg" alt=""></picture></a> هشدار ویندوز و امضای دیجیتال
 
 فایل اجرایی فعلاً امضای دیجیتال ندارد، پس ویندوز هنگام اجرا ممکن است هشدار SmartScreen نشان دهد. برای اجرا، روی **More info** و بعد **Run anyway** بزنید.
 
@@ -174,7 +184,7 @@
 
 اگر نمی‌خواهید به فایل اجرایی اعتماد کنید، می‌توانید آن را خودتان از روی کد بسازید (بخش بعد).
 
-## ساخت از روی کد
+## <a name="icon-build" id="ساخت-از-روی-کد"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-build-dark.svg"><img src="docs/ui/icon-build-light.svg" alt=""></picture></a> ساخت از روی کد
 
 کامپایلر C# همراه ویندوز کافی است و ابزار دیگری لازم نیست:
 
@@ -184,25 +194,36 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 خروجی `SlideTimer.exe` در پوشه‌ی اصلی ساخته می‌شود.
 
-فایل اجرایی بخش Releases هم با [GitHub Actions](../../actions) روی سرورهای گیت‌هاب از روی همین کد ساخته می‌شود.
+فایل اجرایی بخش Releases هم با GitHub Actions روی سرورهای گیت‌هاب از روی همین کد ساخته می‌شود.
 
-## تقدیم
+<p dir="rtl">
+  <a href="https://github.com/darajoukar/PresentationTimer/actions"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/builds-fa-dark.svg"><img src="docs/ui/builds-fa-light.svg" alt="تاریخچه‌ی ساخت"></picture></a>
+</p>
+
+## <a name="icon-dedication" id="تقدیم"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-dedication-dark.svg"><img src="docs/ui/icon-dedication-light.svg" alt=""></picture></a> تقدیم
 
 تقدیم به **پروفسور سینا دوبرادران** و **تیم اجرایی همایش**، به پاس تمام زحمات و تلاش‌های شبانه‌روزی برای برگزاری بیست و نهمین همایش ملی و دهمین همایش بین المللی بهداشت محیط در بوشهر.
 
-## سازنده و مجوز
+## <a name="icon-author" id="سازنده-و-مجوز"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-author-dark.svg"><img src="docs/ui/icon-author-light.svg" alt=""></picture></a> سازنده و مجوز
 
 طراحی و برنامه‌نویسی: **دارا جوکار**
 
-منتشرشده با مجوز [MIT](LICENSE). برای گزارش مشکل یا پیشنهاد، از بخش [Issues](../../issues) استفاده کنید.
+<p dir="rtl">
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/license-fa-dark.svg"><img src="docs/ui/license-fa-light.svg" alt="مجوز MIT"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/report-fa-dark.svg"><img src="docs/ui/report-fa-light.svg" alt="گزارش مشکل"></picture></a>
+</p>
 
-## آخرین نسخه: ۲.۳.۱
+## <a name="icon-release" id="آخرین-نسخه-۲۳۱"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-release-dark.svg"><img src="docs/ui/icon-release-light.svg" alt=""></picture></a> آخرین نسخه: ۲.۳.۱
 
 - **آیکن جدید؛** بقیه مثل نسخه‌ی ۲.۳.۰ است:
 - **[نوار پیشرفت](#نوار-پیشرفت)** در لبه‌ی اسلاید، به‌جای کادر یا همراه آن، با انتخاب محل، سایز و رنگ
 - **رفع اشکال:** با پررنگی ۱۰۰٪، تایمر دیده نمی‌شد.
 
-[دانلود نسخه‌ی ۲.۳.۱](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.1) · [توضیحات کامل نسخه‌ی ۲.۳.۰](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.0) · [همه‌ی نسخه‌ها](../../releases)
+<p dir="rtl">
+  <a href="https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/download-fa-dark.svg"><img src="docs/ui/download-fa-light.svg" alt="دانلود"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/notes-fa-dark.svg"><img src="docs/ui/notes-fa-light.svg" alt="توضیحات نسخه"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/releases-fa-dark.svg"><img src="docs/ui/releases-fa-light.svg" alt="نسخه‌ها"></picture></a>
+</p>
 
 </div>
 
@@ -216,14 +237,24 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 <a href="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml"><img src="https://github.com/darajoukar/PresentationTimer/actions/workflows/build.yml/badge.svg" alt="Build"></a>
 <a href="https://github.com/darajoukar/PresentationTimer/releases/latest"><img src="https://img.shields.io/github/v/release/darajoukar/PresentationTimer" alt="Release"></a>
 <a href="https://github.com/darajoukar/PresentationTimer/releases"><img src="https://img.shields.io/github/downloads/darajoukar/PresentationTimer/total" alt="Downloads"></a>
-<a href="LICENSE"><img src="https://img.shields.io/github/license/darajoukar/PresentationTimer" alt="License: MIT"></a>
 </p>
 
 A silent, minimal countdown timer that stays on top of a PowerPoint slide show and can be controlled from another computer on the network.
 
-<p align="center"><a href="https://github.com/darajoukar/PresentationTimer/releases/latest/download/SlideTimer.exe"><img src="https://img.shields.io/badge/Download-SlideTimer.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Download SlideTimer.exe"></a></p>
+<p align="center">
+  <a href="https://github.com/darajoukar/PresentationTimer/releases/latest/download/SlideTimer.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/download-dark.svg"><img src="docs/ui/download-light.svg" alt="Download"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/releases-dark.svg"><img src="docs/ui/releases-light.svg" alt="Releases"></picture></a>
+  <a href="https://github.com/darajoukar/PresentationTimer/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/report-dark.svg"><img src="docs/ui/report-light.svg" alt="Report a problem"></picture></a>
+  <a href="#تایمر-ارائه"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/to-fa-dark.svg"><img src="docs/ui/to-fa-light.svg" alt="فارسی"></picture></a>
+</p>
 
-[فارسی](#تایمر-ارائه)
+<p align="center">
+  <a name="chip-windows-pt"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-windows-pt-dark.svg"><img src="docs/ui/chip-windows-pt-light.svg" alt="Windows"></picture></a>
+  <a name="chip-powerpoint"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-powerpoint-dark.svg"><img src="docs/ui/chip-powerpoint-light.svg" alt="PowerPoint"></picture></a>
+  <a name="chip-csharp"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-csharp-dark.svg"><img src="docs/ui/chip-csharp-light.svg" alt="C#"></picture></a>
+  <a name="chip-dotnet"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-dotnet-dark.svg"><img src="docs/ui/chip-dotnet-light.svg" alt=".NET Framework"></picture></a>
+  <a name="chip-lan"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/chip-lan-dark.svg"><img src="docs/ui/chip-lan-light.svg" alt="Local network"></picture></a>
+</p>
 
 <p align="center"><img src="docs/timer.gif" width="800" alt="The timer in a corner of the slide show: white in the last minute, red with a negative count when time is up"></p>
 
@@ -231,7 +262,7 @@ A silent, minimal countdown timer that stays on top of a PowerPoint slide show a
 
 <p align="center"><img src="docs/web-en.png" width="300" alt="The control page in a phone browser"><br>Control from a phone's browser</p>
 
-## The story
+## <a name="icon-story" id="the-story"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-story-dark.svg"><img src="docs/ui/icon-story-light.svg" alt=""></picture></a> The story
 
 This program was made for the **29th National and 10th International Conference on Environmental Health**, held in Bushehr, Iran, on 15–17 December 2026 (24–26 Azar 1405).
 
@@ -244,7 +275,7 @@ One laptop was used for every talk, and all talks were PowerPoint presentations.
 
 It was used throughout the conference and worked without problems.
 
-## Features
+## <a name="icon-features" id="features"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-features-dark.svg"><img src="docs/ui/icon-features-light.svg" alt=""></picture></a> Features
 
 - White-on-black countdown in a corner of the slide show, always above PowerPoint
 - 5, 10 or 15 minutes, or any length from 1 to 180 minutes
@@ -265,12 +296,12 @@ It was used throughout the conference and worked without problems.
 - Advanced settings (control window menu): size, ratio, distance from the edges, rounded corners, border, opacity, font, time format and which display; colors; up to three warning stages (in minutes or percent of the length) and time-up, each with its own colors and pulse (blink or fade); and your own hotkeys. The defaults look exactly like version 1
 - English and Persian interface: chosen from Windows (or an installed Persian keyboard) and switched with the English / فارسی menu item
 
-## Requirements
+## <a name="icon-requirements" id="requirements"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-requirements-dark.svg"><img src="docs/ui/icon-requirements-light.svg" alt=""></picture></a> Requirements
 
 - Windows 10 or 11 (uses the built-in .NET Framework 4)
 - PowerPoint
 
-## Setup
+## <a name="icon-setup" id="setup"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-setup-dark.svg"><img src="docs/ui/icon-setup-light.svg" alt=""></picture></a> Setup
 
 1. Download `SlideTimer.exe` from [Releases](../../releases).
 2. Put it in a folder on the **presentation computer** and share that folder with the **control computer**. The control computer needs write access to it (see [Network connection](#network-connection)).
@@ -319,7 +350,7 @@ The defaults; change them in Advanced settings.
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>H</kbd> | Hide / show |
 | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> | Close the timer |
 
-## Network connection
+## <a name="icon-network" id="network-connection"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-network-dark.svg"><img src="docs/ui/icon-network-light.svg" alt=""></picture></a> Network connection
 
 ### How it works
 
@@ -357,7 +388,7 @@ A command usually shows on the timer in under a second.
 
 Anyone with write access to this folder can control the timer. Share it only with the control computer's user and remove the share after the event. Everything goes through Windows' own file sharing; the program opens no port of its own unless you turn on [browser control](#browser-control).
 
-## Browser control
+## <a name="icon-browser" id="browser-control"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-browser-dark.svg"><img src="docs/ui/icon-browser-light.svg" alt=""></picture></a> Browser control
 
 Instead of the control window, or along with it, you can control the timer from a phone's browser. This way needs no shared folder.
 
@@ -372,7 +403,7 @@ The page has every button of the control window and the advanced settings (appea
 
 **If it does not open:** some Wi-Fi networks, such as guest Wi-Fi, block devices from reaching each other. The program checks only Windows' own firewall. Some antivirus programs have their own firewall and turn Windows Firewall off; the box is then green, but the antivirus may still block the connection. Allow `SlideTimer.exe` or the port in that antivirus' settings on the presentation computer. If another program has taken the port, the settings tab says so.
 
-## Windows warning and code signing
+## <a name="icon-warning" id="windows-warning-and-code-signing"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-warning-dark.svg"><img src="docs/ui/icon-warning-light.svg" alt=""></picture></a> Windows warning and code signing
 
 The executable is not code-signed yet, so Windows SmartScreen may warn you. Click **More info**, then **Run anyway**.
 
@@ -380,7 +411,7 @@ Without an internet connection, Windows' security check can delay the first star
 
 If you prefer not to trust the executable, build it yourself from source.
 
-## Building from source
+## <a name="icon-build" id="building-from-source"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-build-dark.svg"><img src="docs/ui/icon-build-light.svg" alt=""></picture></a> Building from source
 
 The C# compiler that ships with Windows is all you need:
 
@@ -390,22 +421,28 @@ powershell -ExecutionPolicy Bypass -File source\build.ps1
 
 This writes `SlideTimer.exe` to the repository root.
 
-The executable in Releases is built from this source by [GitHub Actions](../../actions) on GitHub's servers.
+The executable in Releases is built from this source by GitHub Actions on GitHub's servers.
 
-## Dedication
+<a href="https://github.com/darajoukar/PresentationTimer/actions"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/builds-dark.svg"><img src="docs/ui/builds-light.svg" alt="Build history"></picture></a>
+
+## <a name="icon-dedication" id="dedication"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-dedication-dark.svg"><img src="docs/ui/icon-dedication-light.svg" alt=""></picture></a> Dedication
 
 Dedicated to **Professor Sina Dobaradaran** and **the conference's executive team**, in recognition of all their hard work and tireless, round-the-clock efforts to organize the 29th National and 10th International Conference on Environmental Health in Bushehr.
 
-## Author and license
+## <a name="icon-author" id="author-and-license"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-author-dark.svg"><img src="docs/ui/icon-author-light.svg" alt=""></picture></a> Author and license
 
 Designed and developed by **Dara Joukar**.
 
-Released under the [MIT License](LICENSE). Report problems or suggest ideas in [Issues](../../issues).
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/license-dark.svg"><img src="docs/ui/license-light.svg" alt="MIT License"></picture></a>
+<a href="SECURITY.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/security-dark.svg"><img src="docs/ui/security-light.svg" alt="Security policy"></picture></a>
+<a href="https://github.com/darajoukar/PresentationTimer/issues"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/report-dark.svg"><img src="docs/ui/report-light.svg" alt="Report a problem"></picture></a>
 
-## Latest release: 2.3.1
+## <a name="icon-release" id="latest-release-231"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/icon-release-dark.svg"><img src="docs/ui/icon-release-light.svg" alt=""></picture></a> Latest release: 2.3.1
 
 - **New icon;** the rest is the same as 2.3.0:
 - **[Progress bar](#progress-bar)** along an edge of the slide, instead of the box or with it, with its own position, size and colors
 - **Fixed:** with the opacity at 100%, the timer was invisible.
 
-[Download 2.3.1](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.1) · [Full notes for 2.3.0](https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.0) · [All releases](../../releases)
+<a href="https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.1"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/download-dark.svg"><img src="docs/ui/download-light.svg" alt="Download"></picture></a>
+<a href="https://github.com/darajoukar/PresentationTimer/releases/tag/v2.3.0"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/notes-dark.svg"><img src="docs/ui/notes-light.svg" alt="Release notes"></picture></a>
+<a href="https://github.com/darajoukar/PresentationTimer/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/ui/releases-dark.svg"><img src="docs/ui/releases-light.svg" alt="Releases"></picture></a>
